@@ -1,0 +1,1393 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Vita Deck</title>
+  <link rel="icon" href="logo.png" type="image/png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#view-dashboard">Zum Inhalt springen</a>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <img class="brand-logo" src="logo.png" alt="">
+        <div class="brand-text">
+          <strong>Vita Deck</strong>
+          <span>by FreakItOut · PS Vita</span>
+        </div>
+      </div>
+
+      <nav class="nav" aria-label="Hauptnavigation">
+        <button class="nav-item is-active" data-view="dashboard">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13h6V4H4v9Zm0 7h6v-5H4v5Zm10 0h6v-9h-6v9Zm0-16v5h6V4h-6Z"/></svg>
+          <span>Übersicht</span>
+        </button>
+        <button class="nav-item" data-view="deck">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 0h7v7h-7v-7Z"/></svg>
+          <span>Tastenfeld</span>
+        </button>
+        <button class="nav-item" data-view="connection">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.4 15.6 6.9 14a4.2 4.2 0 0 1 0-6l1.5-1.5 1.4 1.4-1.4 1.5a2.2 2.2 0 0 0 0 3.2l1.4 1.5-1.4 1.5Zm7.2 0L14.2 14l1.4-1.5a2.2 2.2 0 0 0 0-3.2l-1.4-1.5 1.4-1.4L17.1 8a4.2 4.2 0 0 1 0 6l-1.5 1.6ZM9.2 13l-1.4-1.4 5.6-5.6 1.4 1.4L9.2 13Zm1.4 4.6-1.4-1.4 5.6-5.6 1.4 1.4-5.6 5.6Z"/></svg>
+          <span>Verbindung</span>
+        </button>
+        <button class="nav-item" data-view="doctor">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-.9 14.7-4.4-4.4 1.4-1.4 3 3 5.8-5.8 1.4 1.4-7.2 7.2Z"/></svg>
+          <span>Doctor</span>
+        </button>
+        <button class="nav-item" data-view="logs">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h14v2H5V4Zm0 5h14v2H5V9Zm0 5h9v2H5v-2Zm0 5h14v2H5v-2Z"/></svg>
+          <span>Protokoll</span>
+        </button>
+        <button class="nav-item" data-view="help">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm.1 15.6a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm1.5-5.1c-.7.5-.9.8-.9 1.6h-1.9c0-1.5.4-2.2 1.5-2.9.8-.6 1.1-.9 1.1-1.6 0-.7-.6-1.2-1.5-1.2-.8 0-1.4.4-1.8 1.2l-1.7-1A3.6 3.6 0 0 1 12 6.2c2 0 3.5 1.2 3.5 3 0 1.3-.6 2-1.9 3.3Z"/></svg>
+          <span>Hilfe &amp; Installation</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-foot">
+        <div class="mini-status">
+          <span class="dot" id="side-bridge-dot"></span>
+          <div>
+            <strong id="side-bridge-label">Brücke startet …</strong>
+            <span id="side-pin">PIN —</span>
+          </div>
+        </div>
+        <button class="ghost small" id="btn-open-data">Datenordner</button>
+        <span class="version">v<span id="app-version">1.0.0</span> · für PS Vita</span>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <span class="eyebrow" id="view-eyebrow">STREAM DECK FÜR DIE VITA</span>
+          <h1 id="view-title">Übersicht</h1>
+          <p id="view-subtitle">Dein Destiny-2-Tool auf dem zweiten Bildschirm.</p>
+        </div>
+        <div class="topbar-right">
+          <div class="live-pills">
+            <span class="pill" id="pill-bridge"><i></i>Brücke</span>
+            <span class="pill" id="pill-d2"><i></i>Destiny 2</span>
+            <span class="pill" id="pill-vita"><i></i>Vita</span>
+            <span class="pill warn" id="pill-readonly" hidden><i></i>Nur Lesen</span>
+          </div>
+          <button class="icon-btn" id="btn-refresh" title="Daten aktualisieren" aria-label="Daten aktualisieren">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5V2L7 6l5 4V7a5 5 0 1 1-4.9 6h-2A7 7 0 1 0 12 5Z"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <div class="action-banner" id="action-banner" hidden aria-live="polite">
+        <span class="action-dot"></span>
+        <span id="action-text">Aktion läuft …</span>
+        <button class="ghost small" id="btn-retry-action">Wiederholen</button>
+        <button class="ghost small" id="btn-action-cancel">Abbrechen</button>
+      </div>
+
+      <div class="content">
+        <section class="view is-active" id="view-dashboard" data-view="dashboard">
+          <div class="hero">
+            <div class="hero-copy">
+              <span class="eyebrow accent">PLAYSTATION VITA · STREAM DECK</span>
+              <h2>Dein Deck.<br><em>Auf der Vita.</em></h2>
+              <p>Live-Daten, Tool-Aktionen und Loadouts – direkt auf dem OLED der Vita. Die PC-App richtet alles ein und übersetzt sicher zwischen Vita und Destiny 2 Tool.</p>
+              <div class="connect-strip">
+                <div class="connect-item">
+                  <span>Server</span>
+                  <strong id="hero-url">—</strong>
+                  <button class="copy-btn" data-copy="hero-url" title="Kopieren" aria-label="Serveradresse kopieren">Kopieren</button>
+                </div>
+                <div class="connect-item">
+                  <span>PIN</span>
+                  <strong class="mono" id="hero-pin">—</strong>
+                  <button class="copy-btn" data-copy="hero-pin" title="Kopieren" aria-label="PIN kopieren">Kopieren</button>
+                </div>
+                <div class="connect-item">
+                  <span>Fingerprint</span>
+                  <strong class="mono" id="hero-fingerprint">—</strong>
+                  <button class="copy-btn" data-copy="hero-fingerprint" title="Kopieren" aria-label="Fingerprint kopieren">Kopieren</button>
+                </div>
+              </div>
+              <div class="hero-actions">
+                <button class="primary" id="btn-hero-deck">Deck bearbeiten</button>
+                <button class="secondary" id="btn-hero-connect">Vita verbinden</button>
+                <button class="ghost" id="btn-web-dashboard">Web-Dashboard</button>
+                <button class="ghost" id="btn-mini-deck">Mini-Deck</button>
+                <label class="preset-label">Charakter
+                  <select id="character-select">
+                    <option value="-1">Alle</option>
+                    <option value="0">Titan</option>
+                    <option value="1">Hunter</option>
+                    <option value="2">Warlock</option>
+                  </select>
+                </label>
+              </div>
+            </div>
+            <div class="hero-side">
+              <div class="hero-ring" aria-hidden="true">
+                <div class="ring-inner">
+                  <span>VITA</span>
+                  <strong id="hero-tile-count">16</strong>
+                  <span>Tasten</span>
+                </div>
+              </div>
+              <div class="hero-facts">
+                <div><span>Brücke</span><strong id="hero-bridge">—</strong></div>
+                <div><span>Destiny 2 Tool</span><strong id="hero-d2">—</strong></div>
+                <div><span>Letzte Vita</span><strong id="hero-vita">Noch keine</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics" id="metrics"></div>
+
+          <div class="card onboarding-card" id="onboarding-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">ERSTE SCHRITTE</span>
+                <h3>In vier Schritten startklar</h3>
+              </div>
+              <button class="ghost small" id="btn-onboarding-hide">Ausblenden</button>
+            </div>
+            <div class="onboarding-steps" id="onboarding-steps"></div>
+          </div>
+
+          <div class="card" id="usage-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">NUTZUNG</span>
+                <h3>Tasten-Heatmap</h3>
+              </div>
+              <button class="secondary small" id="btn-smart-page">Smart Page</button>
+            </div>
+            <div class="usage-list" id="usage-list"></div>
+          </div>
+
+          <div class="card vita-dash-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">VITA LIVE</span>
+                <h3>Bildschirm &amp; Gerät</h3>
+              </div>
+              <span class="tag" id="dash-vita-version">Keine Vita</span>
+            </div>
+            <div class="vita-dash-body">
+              <div class="vita-dash-shot-wrap">
+                <img id="dash-vita-shot" alt="Screenshot der PS Vita" hidden>
+                <div class="vita-dash-placeholder" id="dash-vita-placeholder">
+                  <strong>Noch kein Bild</strong>
+                  <span>Die Vita sendet einen Screenshot auf Anfrage.</span>
+                </div>
+              </div>
+              <div class="vita-dash-side">
+                <div class="vita-dash-fact"><span>IP</span><strong id="dash-vita-ip">—</strong></div>
+                <div class="vita-dash-fact"><span>Akku</span><strong id="dash-vita-battery">—</strong></div>
+                <div class="vita-dash-fact"><span>RAM / WLAN</span><strong id="dash-vita-health">—</strong></div>
+                <div class="vita-dash-fact"><span>Letzter Kontakt</span><strong id="dash-vita-seen">—</strong></div>
+                <div class="vita-dash-fact"><span>Screenshot</span><strong id="dash-vita-shot-state">Noch keiner</strong></div>
+                <div class="button-row">
+                  <button class="secondary small" id="btn-dash-vita-shot">Screenshot</button>
+                  <button class="ghost small" id="btn-dash-vita-clear">Bilder leeren</button>
+                  <button class="ghost small" id="btn-dash-vita-remote">Fernsteuerung</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card multi-vita-card" id="multi-vita-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">MULTI-VITA</span>
+                <h3>Geräte &amp; Seiten</h3>
+              </div>
+              <span class="tag off" id="multi-vita-online">0/0</span>
+            </div>
+            <div class="multi-vita-actions">
+              <label class="multi-vita-page-label">Zielseite
+                <input id="multi-vita-page" type="number" min="1" max="8" step="1" value="1">
+              </label>
+              <button type="button" class="secondary small" id="btn-multi-vita-all">An alle</button>
+              <select id="multi-vita-group" aria-label="Gerätegruppe für Seitenwechsel"></select>
+              <button type="button" class="ghost small" id="btn-multi-vita-group">Gruppe senden</button>
+            </div>
+            <div class="multi-vita-grid" id="multi-vita-grid"></div>
+            <p class="hint">Steuert die Seite je Vita. Ältere Bridges ohne Multi-Vita-API werden erkannt; die Kacheln bleiben sichtbar.</p>
+          </div>
+
+          <div class="two-col">
+            <div class="card deck-preview-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">LIVE-VORSCHAU</span>
+                  <h3 id="dash-deck-title">Übersicht</h3>
+                </div>
+                <button class="ghost small" id="btn-dash-edit">Bearbeiten</button>
+              </div>
+              <div class="dash-deck" id="dash-deck"></div>
+              <p class="hint">Tippen zum Testen. Bestätigungspflichtige Aktionen fragen vorher nach.</p>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">AKTIVITÄT</span>
+                  <h3>Letzte Aktionen</h3>
+                </div>
+                <button class="ghost small" id="btn-clear-activity">Leeren</button>
+                <button class="ghost small" id="btn-retry-last">Wiederholen</button>
+              </div>
+              <div class="activity" id="activity"></div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div><span class="eyebrow">TIMELINE</span><h3>Aktionen mit Referenz</h3></div>
+              </div>
+              <div class="activity timeline" id="action-timeline"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-deck" data-view="deck">
+          <div class="editor-toolbar card">
+            <div class="profile-row">
+              <label class="preset-label">Profil
+                <select id="profile-select"></select>
+              </label>
+              <input id="profile-name" type="text" maxlength="24" placeholder="Profilname" autocomplete="off" spellcheck="false">
+              <button class="ghost small" id="btn-profile-add">+ Profil</button>
+              <button class="ghost small" id="btn-profile-duplicate">Duplizieren</button>
+              <button class="ghost small danger-text" id="btn-profile-delete">Löschen</button>
+              <button class="ghost small" id="btn-deck-profile-export">Profil exportieren</button>
+              <button class="ghost small" id="btn-deck-profile-import">Profil importieren</button>
+            </div>
+            <div class="page-tabs" id="page-tabs" role="tablist" aria-label="Seiten"></div>
+            <div class="toolbar-actions">
+              <button class="ghost small" id="btn-undo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
+              <button class="ghost small" id="btn-redo" title="Wiederholen (Strg+Y)">↷ Wiederholen</button>
+              <button class="ghost small" id="btn-copy-tile" title="Taste kopieren (Strg+C)">Kopieren</button>
+              <button class="ghost small" id="btn-paste-tile" title="Taste einfügen (Strg+V)">Einfügen</button>
+              <button class="ghost small" id="btn-fill-selection" title="Auswahl mit der aktuellen Taste füllen">Füllen</button>
+              <button class="ghost small danger-text" id="btn-clear-selection" title="Ausgewählte Tasten leeren">Leeren</button>
+              <button class="ghost small" id="btn-add-page">+ Seite</button>
+              <button class="ghost small" id="btn-duplicate-page">Seite duplizieren</button>
+              <button class="ghost small danger-text" id="btn-page-delete">Seite löschen</button>
+              <button class="ghost small" id="btn-history-toggle">Verlauf</button>
+              <button class="ghost small" id="btn-snapshot">Snapshot</button>
+              <button class="ghost small" id="btn-export-deck">Deck exportieren</button>
+              <button class="ghost small" id="btn-import-deck">Deck importieren</button>
+              <button class="ghost small" id="btn-merge-deck" title="Import-Deck mit dem aktuellen Stand zusammenführen">Deck zusammenführen</button>
+              <button class="ghost small" id="btn-export-deck-bundle">Bundle exportieren</button>
+              <button class="ghost small" id="btn-import-deck-bundle">Bundle importieren</button>
+              <button class="ghost small" id="btn-import-streamdeck">Stream Deck importieren</button>
+              <button class="ghost small" id="btn-favorites-page">Favoriten-Seite</button>
+              <button class="ghost small" id="btn-undo-preset" hidden>Rückgängig</button>
+              <label class="preset-label">Vorlage
+                <select id="preset-select">
+                  <option value="">Vorlage laden …</option>
+                  <option value="default">Standard-Deck</option>
+                  <option value="parity">Stream-Deck-Parität</option>
+                  <option value="loadouts">Loadouts vom Tool</option>
+                  <option value="blank">Leeres Deck</option>
+                </select>
+              </label>
+              <label class="preset-label">Eigene
+                <select id="template-select">
+                  <option value="">Eigene Vorlage …</option>
+                </select>
+              </label>
+              <button class="ghost small" id="btn-save-template">Als Vorlage</button>
+              <button class="ghost small danger-text" id="btn-delete-template">Vorlage löschen</button>
+              <label class="preset-label">Seitenvorlage
+                <select id="page-template-select">
+                  <option value="">Seitenvorlage …</option>
+                </select>
+              </label>
+              <button class="ghost small" id="btn-save-page-template">Seite sichern</button>
+              <button class="ghost small danger-text" id="btn-delete-page-template">Seite löschen</button>
+              <label class="preset-label">Snippet
+                <select id="snippet-select"><option value="">Snippet …</option></select>
+              </label>
+              <button class="ghost small" id="btn-save-snippet">Taste als Snippet</button>
+              <label class="preset-label">Akzent
+                <select id="theme-preset">
+                  <option value="destiny">Destiny Rot</option>
+                  <option value="crimson">Crimson</option>
+                  <option value="graphite">Graphite</option>
+                  <option value="silver">Silver</option>
+                  <option value="solar">Solar</option>
+                  <option value="void">Void</option>
+                  <option value="arc">Arc</option>
+                  <option value="stasis">Stasis</option>
+                  <option value="strand">Strand</option>
+                  <option value="daylight">Tageslicht</option>
+                  <option value="custom">Eigene Farben</option>
+                </select>
+              </label>
+              <label class="preset-label">Akzent
+                <input id="theme-accent" type="color" value="#e11b22" title="Akzentfarbe">
+              </label>
+              <label class="preset-label">Zweitfarbe
+                <input id="theme-accent2" type="color" value="#c9ced8" title="Zweitfarbe">
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="deck-low-power">
+                <span></span>
+                Akkuschonmodus (30 fps)
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="deck-auto-page">
+                <span></span>
+                Aktivitätsseite
+              </label>
+            </div>
+          </div>
+          <div class="deck-search card">
+            <input id="deck-search" type="search" placeholder="Tasten durchsuchen (Label, Aktion, Ziel) …" autocomplete="off">
+            <div class="search-results" id="deck-search-results" hidden></div>
+          </div>
+          <div class="card preset-gallery-card">
+            <div class="card-head">
+              <div><span class="eyebrow">VORLAGEN</span><h3>Galerie</h3></div>
+              <button class="ghost small" id="btn-preset-gallery">Aktualisieren</button>
+            </div>
+            <div class="preset-gallery" id="preset-gallery">
+              <div class="empty-state">Vorlagen werden geladen …</div>
+            </div>
+          </div>
+          <div class="card history-panel" id="history-panel" hidden>
+            <div class="card-head">
+              <div><span class="eyebrow">VERLAUF</span><h3>Änderungen</h3></div>
+              <button class="ghost small" id="btn-history-close">Schließen</button>
+            </div>
+            <div class="history-list" id="history-list"></div>
+          </div>
+          <div class="page-edit-row">
+            <label>Seitenname <input id="page-name" type="text" maxlength="20" autocomplete="off" spellcheck="false"></label>
+            <label>Raster
+              <select id="page-layout">
+                <option value="4x2">4 × 2 (8)</option>
+                <option value="4x3">4 × 3 (12)</option>
+                <option value="5x2">5 × 2 (10)</option>
+              </select>
+            </label>
+            <label>Deck-Titel <input id="deck-title" type="text" maxlength="28" autocomplete="off" spellcheck="false"></label>
+            <button class="ghost small" id="btn-page-export">Seite exportieren</button>
+            <button class="ghost small" id="btn-page-import">Seite importieren</button>
+            <label>Aktualisierung <span class="inline-number"><input id="refresh-seconds" type="number" min="5" max="120" step="1"> s</span></label>
+            <span class="save-state" id="save-state">Gespeichert</span>
+          </div>
+
+          <div class="vita-preview card" id="vita-preview-card">
+            <div class="card-head">
+              <div><span class="eyebrow">VORSCHAU</span><h3>Vita · 960 × 544</h3></div>
+              <span class="hint" id="vita-preview-name"></span>
+            </div>
+            <div class="vita-preview" id="vita-preview"></div>
+          </div>
+          <div class="deck-lint" id="deck-lint-card">
+            <div class="card-head">
+              <div><span class="eyebrow">QUALITÄT</span><h3>Deck prüfen</h3></div>
+              <div class="button-row">
+                <button class="ghost small" id="btn-deck-lint">Probleme suchen</button>
+                <button class="ghost small" id="btn-deck-lint-fix" title="Doppelte IDs, leere Labels und fehlende Ziele sicher reparieren">Automatisch beheben</button>
+              </div>
+            </div>
+            <div class="lint-list" id="deck-lint-list"><div class="empty-state">Noch nicht geprüft.</div></div>
+          </div>
+          <div class="card" id="deck-history-card">
+            <div class="card-head">
+              <div><span class="eyebrow">VERLAUF</span><h3>Deck-Verlauf &amp; Vergleich</h3></div>
+              <button class="ghost small" id="btn-deck-history">Aktualisieren</button>
+            </div>
+            <div class="deck-timeline" id="deck-timeline"><div class="empty-state">Sicherungen werden geladen …</div></div>
+          </div>
+          <div class="card" id="deck-heatmap-card">
+            <div class="card-head">
+              <div><span class="eyebrow">NUTZUNG</span><h3>Tasten-Heatmap</h3></div>
+              <button class="ghost small" id="btn-heatmap-refresh">Aktualisieren</button>
+            </div>
+            <p class="hint">Aufrufe der Vita je Taste. Klick auf eine Zelle springt zur Taste.</p>
+            <div class="heatmap-summary" id="deck-heatmap-summary">Nutzungsdaten werden geladen …</div>
+            <div class="heatmap" id="deck-heatmap"><div class="empty-state">Noch keine Nutzungsdaten.</div></div>
+          </div>
+          <div class="card" id="deck-health-card">
+            <div class="card-head">
+              <div><span class="eyebrow">GESUNDHEIT</span><h3>Tasten-Gesundheit</h3></div>
+              <button class="ghost small" id="btn-deck-health">Aktualisieren</button>
+            </div>
+            <p class="hint">Laufzeitdaten der aktuellen Seite. Fehlgeschlagene Tasten stehen oben; Klick springt zur Taste.</p>
+            <div class="health-summary" id="deck-health-summary">Noch keine Laufzeitdaten.</div>
+            <div class="health-list" id="deck-health-list">
+              <div class="empty-state">Noch keine Laufzeitdaten für diese Seite.</div>
+            </div>
+          </div>
+          <div class="editor-layout">
+            <div class="card deck-canvas-card">
+              <div class="vita-frame">
+                <div class="vita-screen" id="vita-screen">
+                  <div class="vita-head">
+                    <span class="vita-mark" id="vita-mark">VITA DECK</span>
+                    <span class="vita-page-name" id="vita-page-name">Übersicht</span>
+                    <span class="vita-conn"><i></i>PC</span>
+                  </div>
+                  <div class="vita-grid" id="editor-grid"></div>
+                  <div class="vita-foot" id="editor-foot"></div>
+                </div>
+              </div>
+              <div class="canvas-foot">
+                <p class="hint">Klick auf eine Taste zum Bearbeiten. Das Raster entspricht 1:1 dem Vita-Layout (4 × 2).</p>
+                <div class="legend">
+                  <span><i class="legend-dot gold"></i> Auswahl</span>
+                  <span><i class="legend-dot violet"></i> Badge</span>
+                </div>
+              </div>
+            </div>
+            <aside class="card inspector" id="inspector" aria-label="Tasten-Editor"></aside>
+          </div>
+          <div class="card" style="margin-top:18px" id="activity-profiles-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">AKTIVITÄTEN</span>
+                <h3>Aktivitätsprofile</h3>
+              </div>
+              <span class="hint">Seite und Loadout-Vorschlag pro Aktivität</span>
+            </div>
+            <div class="activity-profiles" id="activity-profiles"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">GALERIE</span>
+                <h3>Deck-Galerie</h3>
+              </div>
+              <div class="button-row">
+                <button class="secondary small" id="btn-gallery-save">In Galerie speichern</button>
+                <button class="ghost small" id="btn-gallery-web">Im Browser öffnen</button>
+              </div>
+            </div>
+            <div class="deck-gallery" id="deck-gallery"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-connection" data-view="connection">
+          <div class="connection-grid">
+            <form class="card form-card" id="d2-form" autocomplete="off">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">QUELLE</span>
+                  <h3>Destiny 2 Tool</h3>
+                </div>
+                <span class="tag" id="d2-tag">Prüfen</span>
+              </div>
+              <label>API-Adresse
+                <input id="d2-url" type="text" spellcheck="false" placeholder="http://127.0.0.1:7331">
+              </label>
+              <label>Stream-Deck-Token
+                <div class="input-with-action">
+                  <input id="d2-token" type="password" spellcheck="false" placeholder="Token aus dem Destiny 2 Tool">
+                  <button type="button" class="ghost small" id="btn-toggle-token">Zeigen</button>
+                </div>
+              </label>
+              <p class="hint">Im Destiny 2 Tool: Einstellungen → Sicherheit → Stream-Deck-API aktivieren. Der Token steht dort unter Integrationen.</p>
+              <label class="switch">
+                <input type="checkbox" id="d2-hmac">
+                <span></span>
+                HMAC-Signatur (bei LAN-/Tool-Anforderung)
+              </label>
+              <label>Tool-Pfad (optional)
+                <div class="input-with-action">
+                  <input id="d2-path" type="text" spellcheck="false" placeholder="C:\Program Files\Destiny 2 Tool\Tool.exe">
+                  <button type="button" class="ghost small" id="btn-d2-path">Wählen</button>
+                </div>
+              </label>
+              <div class="form-actions">
+                <button type="button" class="primary" id="btn-test-d2">Verbindung testen</button>
+                <button type="button" class="secondary" id="btn-discover-d2">Tool suchen</button>
+                <button type="button" class="secondary" id="btn-d2-enable">API automatisch aktivieren</button>
+                <button type="button" class="ghost" id="btn-d2-start">Tool starten</button>
+              </div>
+              <div class="result-box" id="d2-result" hidden></div>
+              <div class="discovery-list" id="d2-discovery" hidden></div>
+            </form>
+
+            <div class="card form-card" id="tool-data-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">TOOL-DATEN</span>
+                  <h3>Händler, Godrolls &amp; Loadouts</h3>
+                </div>
+                <div class="button-row">
+                  <button class="ghost small" id="btn-tool-vendors">Händler</button>
+                  <button class="ghost small" id="btn-tool-items">Godrolls</button>
+                  <button class="ghost small" id="btn-tool-loadouts">Loadouts</button>
+                </div>
+              </div>
+              <div class="tool-search-row">
+                <input id="tool-data-search" type="search" placeholder="Item suchen …" autocomplete="off">
+                <select id="tool-data-rarity">
+                  <option value="">Alle Seltenheiten</option>
+                  <option value="6">Exotisch</option>
+                  <option value="5">Legendär</option>
+                  <option value="4">Selten</option>
+                  <option value="3">Ungewöhnlich</option>
+                  <option value="2">Gewöhnlich</option>
+                </select>
+              </div>
+              <div class="tool-data-list" id="tool-data-list">
+                <div class="empty-state">Datenquelle wählen. Die Tool-API muss erreichbar sein.</div>
+              </div>
+            </div>
+
+            <div class="card form-card" id="custom-icon-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">EIGENE ICONS</span>
+                  <h3>Icon-Bibliothek</h3>
+                </div>
+                <button class="ghost small" id="btn-icon-refresh">Aktualisieren</button>
+              </div>
+              <p class="hint">Im Deck-Editor unter „Eigenes PNG …“ hochladen. Hier löschen oder prüfen.</p>
+              <div class="custom-icon-list" id="custom-icon-list"></div>
+            </div>
+
+            <div class="card form-card" id="notification-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">BENACHRICHTIGUNGEN</span>
+                  <h3>Regeln</h3>
+                </div>
+                <div class="button-row">
+                  <button class="ghost small" id="btn-guest-link">Gastlink (60 min)</button>
+                  <button class="ghost small" id="btn-notification-add">Regel hinzufügen</button>
+                </div>
+              </div>
+              <p class="hint">Löst beim Überschreiten der Schwelle eine Windows- und Vita-Meldung aus. Cooldown 0 = jedes Überschreiten. Zeitfenster und Aktivität sind optional.</p>
+              <div class="webhook-queue" id="webhook-queue">
+                <span id="webhook-queue-text">Webhook-Queue: —</span>
+                <span class="webhook-queue-spacer"></span>
+                <button type="button" class="ghost small" id="btn-webhook-retry">Tote erneut</button>
+                <button type="button" class="ghost small" id="btn-webhook-clear">Tote leeren</button>
+              </div>
+              <div class="notification-list" id="notification-list"></div>
+              <h4 class="subhead">Regel-Verlauf</h4>
+              <div class="rule-history" id="rule-history-list"><div class="empty-state">Noch keine Auslösungen.</div></div>
+            </div>
+
+            <div class="card form-card" id="session-card">
+              <div class="card-head">
+                <div><span class="eyebrow">ZUGRIFF</span><h3>Aktive Sitzungen</h3></div>
+                <button class="ghost small" id="btn-session-refresh">Aktualisieren</button>
+              </div>
+              <div class="session-list" id="session-list"></div>
+            </div>
+
+            <div class="card form-card" id="class-profile-card">
+              <div class="card-head"><div><span class="eyebrow">AUTOMATION</span><h3>Klassen-Profile</h3></div></div>
+              <p class="hint">Beim Charakterwechsel wird automatisch das passende Profil geladen.</p>
+              <div class="class-profile-list" id="class-profile-list"></div>
+            </div>
+
+            <div class="card form-card" id="storage-card">
+              <div class="card-head">
+                <div><span class="eyebrow">SPEICHER</span><h3>Daten & Assets</h3></div>
+                <button class="ghost small" id="btn-storage-refresh">Prüfen</button>
+              </div>
+              <div class="storage-list" id="storage-list"></div>
+            </div>
+
+            <div class="card form-card" id="api-explorer-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">TOOL-API</span>
+                  <h3>API-Explorer</h3>
+                </div>
+                <span class="tag" id="api-tag">GET</span>
+              </div>
+              <label>Pfad
+                <input id="api-path" type="text" spellcheck="false" placeholder="/commands oder /items?limit=20">
+              </label>
+              <div class="field-row-2">
+                <label>Methode
+                  <select id="api-method">
+                    <option value="GET">GET</option>
+                    <option value="POST">POST</option>
+                    <option value="PATCH">PATCH</option>
+                    <option value="DELETE">DELETE</option>
+                  </select>
+                </label>
+                <label>JSON-Body (optional)
+                  <textarea id="api-body" rows="2" placeholder='{"done":true}'></textarea>
+                </label>
+              </div>
+              <div class="button-row">
+                <button type="button" class="primary" id="btn-api-send">Anfrage senden</button>
+                <button type="button" class="ghost" id="btn-api-clear">Leeren</button>
+              </div>
+              <pre class="api-result" id="api-result" hidden></pre>
+              <p class="hint">Antworten werden nicht gespeichert. Schreibende Methoden sind im Lesemodus blockiert.</p>
+            </div>
+
+            <div class="card form-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">VERBINDUNG</span>
+                  <h3>Vita-Brücke</h3>
+                </div>
+                <span class="tag" id="bridge-tag">—</span>
+              </div>
+              <div class="inline-fields">
+                <label>Port
+                  <input id="bridge-port" type="number" min="1024" max="65535" step="1">
+                </label>
+                <label>PIN
+                  <div class="input-with-action">
+                    <input id="bridge-pin" class="mono" type="text" maxlength="8" inputmode="numeric" pattern="[0-9]*">
+                    <button type="button" class="ghost small" id="btn-rotate-pin">Neu</button>
+                  </div>
+                </label>
+              </div>
+              <label>Netzwerk-Interface
+                <select id="bridge-bind"></select>
+              </label>
+              <div class="pair-code-box">
+                <div>
+                  <span class="eyebrow">KOPPLUNGSCODE</span>
+                  <p class="hint">Für QR-Kopplung und manuelle Übernahme. Enthält Adresse, Port und den Einmal-Code.</p>
+                </div>
+                <code id="pairing-code" class="mono">-</code>
+                <button type="button" class="copy-btn" data-copy="pairing-code" title="Kopplungscode kopieren" aria-label="Kopplungscode kopieren">⧉</button>
+                <div class="button-row" style="align-items:center;gap:10px;flex-wrap:wrap">
+                  <span class="eyebrow">EINMAL-CODE</span>
+                  <strong id="pair-one-code" class="mono" style="font-size:18px;letter-spacing:.12em">—</strong>
+                  <span id="pair-one-expiry" class="hint"></span>
+                  <button type="button" class="ghost small" id="btn-new-pair-code">Neuer Code</button>
+                </div>
+                <div id="pairing-qr" class="pairing-qr" role="img" aria-label="QR-Code für die Kopplung"></div>
+              </div>
+              <div class="plugin-box" id="plugin-manager-card">
+                <div class="card-head">
+                  <div>
+                    <span class="eyebrow">PLUGINS</span>
+                    <h3>Plugins</h3>
+                  </div>
+                  <div class="button-row">
+                    <button type="button" class="ghost small" id="btn-plugin-reload">Neu laden</button>
+                    <button type="button" class="ghost small" id="btn-plugin-folder">Ordner</button>
+                    <button type="button" class="ghost small" id="btn-streamdeck-export">Stream-Deck-Plugin</button>
+                    <button type="button" class="ghost small" id="btn-icon-cache-clear">Icon-Cache</button>
+                  </div>
+                </div>
+                <p class="hint">Lokale Erweiterungen verwalten: aktivieren, Signaturen prüfen, Vertrauen setzen und Logs einsehen.</p>
+                <div class="plugin-unsigned">
+                  <label class="switch plugin-allow-unsigned">
+                    <input type="checkbox" id="plugins-allow-unsigned">
+                    <span></span>
+                    Unsignierte Plugins erlauben
+                  </label>
+                  <p class="plugin-unsigned-warning">Sicherheitsrisiko: Unsignierte Plugins können beliebigen Code ausführen. Nur vertrauenswürdige Dateien erlauben; eine Signaturpflicht wird empfohlen.</p>
+                </div>
+                <div class="plugin-list" id="plugin-list"></div>
+                <div class="plugin-catalog">
+                  <div class="plugin-subhead">
+                    <div>
+                      <span class="eyebrow">KATALOG</span>
+                      <h4>Plugin-Katalog</h4>
+                    </div>
+                    <button type="button" class="ghost small" id="btn-plugin-catalog">Katalog aktualisieren</button>
+                  </div>
+                  <div class="plugin-list" id="plugin-catalog-list"></div>
+                </div>
+                <p class="hint">Plugins sind vertrauenswürdiger lokaler JavaScript-Code im Plugin-Ordner. Aktionen erscheinen im Deck-Editor als <strong>Plugin-Aktion</strong>. Signierte Plugins werden nur geladen, wenn ihrem Publisher vertraut wird.</p>
+              </div>
+              <div class="switch-row">
+                <label class="switch">
+                  <input type="checkbox" id="bridge-discovery">
+                  <span></span>
+                  Server-Suche im WLAN (UDP 7375)
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="bridge-autostart">
+                  <span></span>
+                  Brücke beim Start öffnen
+                </label>
+              </div>
+              <div class="switch-row">
+                <label class="switch">
+                  <input type="checkbox" id="bridge-require-header">
+                  <span></span>
+                  X-Vita-Deck-Header verlangen
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="bridge-require-device">
+                  <span></span>
+                  Nur gekoppelte Geräte zulassen
+                </label>
+              </div>
+              <div class="switch-row">
+                <label class="switch">
+                  <input type="checkbox" id="bridge-pair-approval">
+                  <span></span>
+                  Neue Kopplungen am PC bestätigen
+                </label>
+                <label class="switch">
+                  <input type="checkbox" id="bridge-require-console">
+                  <span></span>
+                  Konsolen-ID verpflichtend
+                </label>
+              </div>
+              <div class="switch-row">
+                <label class="switch">
+                  <input type="checkbox" id="bridge-legacy-compat">
+                  <span></span>
+                  Kompatibilitätsmodus für Vita 1.2.x
+                </label>
+                <label class="inline-fields compact">Screenshots behalten
+                  <input id="bridge-shot-retention" type="number" min="1" max="100" step="1">
+                </label>
+              </div>
+              <label>IP-Allowlist (leer = alle)
+                <input id="bridge-allowlist" type="text" placeholder="192.168.1.0/24, 10.0.0.5" spellcheck="false">
+              </label>
+              <h4 class="subhead">Kopplungs-Audit</h4>
+              <div class="audit-list" id="pair-audit"></div>
+              <div class="form-actions">
+                <button type="button" class="primary" id="btn-bridge-toggle">Brücke neu starten</button>
+                <button type="button" class="secondary" id="btn-firewall">Firewall prüfen</button>
+                <span class="bridge-state" id="bridge-state">—</span>
+              </div>
+              <div class="result-box" id="firewall-state" hidden></div>
+              <div class="address-list" id="bridge-urls"></div>
+              <p class="hint">Bei der ersten Verbindung fragt Windows nach der Firewall-Freigabe. „Private Netzwerke“ erlauben.</p>
+            </div>
+
+            <div class="card form-card" id="obs-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">OBS STUDIO</span>
+                  <h3>Szenen automatisch schalten</h3>
+                </div>
+                <span class="tag" id="obs-tag">Aus</span>
+              </div>
+              <p class="hint">Wechselt die OBS-Szene passend zur Destiny-Aktivität. Das Passwort wird nie angezeigt.</p>
+              <label class="switch">
+                <input type="checkbox" id="obs-enabled">
+                <span></span>
+                OBS-Integration aktiv
+              </label>
+              <label>OBS-WebSocket-URL
+                <input id="obs-url" type="text" spellcheck="false" placeholder="ws://127.0.0.1:4455">
+              </label>
+              <label>OBS-Passwort
+                <div class="input-with-action">
+                  <input id="obs-password" type="password" spellcheck="false" autocomplete="new-password" placeholder="Leer lassen = gespeichertes Passwort behalten">
+                  <button type="button" class="ghost small" id="btn-toggle-obs-password">Zeigen</button>
+                </div>
+              </label>
+              <p class="hint" id="obs-password-hint">Passwort ist gesetzt. Leer lassen, um es unverändert zu lassen.</p>
+              <div class="obs-scene-grid">
+                <label>Nightfall
+                  <input id="obs-scene-nightfall" type="text" list="obs-scene-options" spellcheck="false" placeholder="Szene">
+                </label>
+                <label>PvP
+                  <input id="obs-scene-pvp" type="text" list="obs-scene-options" spellcheck="false" placeholder="Szene">
+                </label>
+                <label>Raid
+                  <input id="obs-scene-raid" type="text" list="obs-scene-options" spellcheck="false" placeholder="Szene">
+                </label>
+                <label>Sonstiges
+                  <input id="obs-scene-other" type="text" list="obs-scene-options" spellcheck="false" placeholder="Szene">
+                </label>
+              </div>
+              <datalist id="obs-scene-options"></datalist>
+              <div class="button-row">
+                <button type="button" class="primary" id="btn-obs-connect">Verbinden</button>
+                <button type="button" class="secondary" id="btn-obs-disconnect">Trennen</button>
+                <button type="button" class="secondary" id="btn-obs-test">Verbindung testen</button>
+                <button type="button" class="ghost" id="btn-obs-scenes">Szenen laden</button>
+              </div>
+              <div class="obs-status" id="obs-status" role="status" aria-live="polite">Status wird geladen …</div>
+              <p class="hint obs-error" id="obs-last-error" hidden></p>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">GERÄTE</span>
+                  <h3>Verbundene Vitas</h3>
+                </div>
+                <span class="tag" id="client-count">0</span>
+              </div>
+              <div class="client-list" id="client-list"></div>
+              <h4 class="subhead">Gekoppelte Geräte</h4>
+              <div class="paired-list" id="paired-list"></div>
+              <div class="button-row" style="margin-top:10px">
+                <button class="ghost small danger-text" id="btn-devices-remove-all">Alle Geräte trennen</button>
+              </div>
+            </div>
+            <div class="card setup-card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">ONE-CLICK</span>
+                  <h3>Vita einrichten</h3>
+                </div>
+              </div>
+              <p class="hint">Voraussetzung: VitaShell-FTP (Port 1337) und Vitacompanion (Port 1338) sind auf der Vita aktiv. Die App lädt die VPK entpackt hoch, installiert sie per <code>promote</code> und startet Vita Deck.</p>
+              <label>Vita-IP
+                <input id="vita-setup-ip" type="text" inputmode="decimal" placeholder="192.168.1.50" spellcheck="false">
+              </label>
+              <div class="form-actions">
+                <button class="primary" id="btn-vita-setup">Vita automatisch einrichten</button>
+                <button class="ghost" id="btn-vita-setup-detect">Vita suchen</button>
+                <button class="ghost" id="btn-profile-export">Profile exportieren</button>
+                <button class="ghost" id="btn-profile-import">Profile importieren</button>
+              </div>
+              <div class="result-box" id="vita-setup-result" hidden></div>
+              <ol class="steps compact">
+                <li><strong>VPK installieren</strong><span>Alternativ per VitaShell: <button class="link-btn" id="btn-open-vpk">VPK anzeigen</button></span></li>
+                <li><strong>WLAN prüfen</strong><span>PC und Vita müssen im selben Netzwerk sein.</span></li>
+                <li><strong>Vita Deck öffnen</strong><span>Server suchen oder IP/PIN eintragen.</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="card form-card" id="device-group-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">GERÄTEGRUPPEN</span>
+                <h3>Gruppen</h3>
+              </div>
+              <button class="ghost small" id="btn-group-add">+ Gruppe</button>
+            </div>
+            <p class="hint">Gruppen bündeln Vitas für gemeinsame Seitenwechsel. Namen und Auswahl werden in der Brücke gespeichert.</p>
+            <div class="device-group-list" id="device-group-list"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">LOADOUTS</span>
+                <h3>Loadout-Browser</h3>
+              </div>
+              <button class="ghost small" id="btn-loadouts-reload">Neu laden</button>
+            </div>
+            <div class="loadout-filters">
+              <input id="loadout-search" type="search" placeholder="Loadout suchen …" autocomplete="off">
+              <select id="loadout-class">
+                <option value="">Alle Klassen</option>
+                <option value="0">Titan</option>
+                <option value="1">Jäger</option>
+                <option value="2">Warlock</option>
+              </select>
+            </div>
+            <div class="loadout-browser" id="loadout-browser"></div>
+          </div>
+
+          <div class="card" style="margin-top:18px">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">AUTOMATISIERUNG</span>
+                <h3>Zeitpläne</h3>
+              </div>
+              <span class="hint">Digest, Refresh oder Poststelle automatisch ausführen</span>
+            </div>
+            <div class="schedule-form">
+              <input id="schedule-name" type="text" maxlength="32" placeholder="Name, z. B. Reset-Digest">
+              <select id="schedule-action">
+                <option value="digest">Weekly-Digest</option>
+                <option value="refresh">Caches leeren</option>
+                <option value="refresh-inventory">Inventar neu laden</option>
+                <option value="refresh-wishlist">Wunschliste neu laden</option>
+                <option value="collect-postmaster">Poststelle leeren</option>
+              </select>
+              <select id="schedule-kind">
+                <option value="daily">Täglich</option>
+                <option value="weekly">Wöchentlich</option>
+                <option value="reset">Beim Weekly-Reset</option>
+              </select>
+              <input id="schedule-time" type="time" value="18:00">
+              <select id="schedule-weekday">
+                <option value="0">Sonntag</option>
+                <option value="1">Montag</option>
+                <option value="2" selected>Dienstag</option>
+                <option value="3">Mittwoch</option>
+                <option value="4">Donnerstag</option>
+                <option value="5">Freitag</option>
+                <option value="6">Samstag</option>
+              </select>
+              <select id="schedule-condition" title="Bedingung">
+                <option value="always">Immer ausführen</option>
+                <option value="online">Nur wenn Tool online</option>
+                <option value="postmaster">Postfach ≥ 18</option>
+                <option value="xur">Nur wenn Xûr da ist</option>
+                <option value="checklist">Nur bei offener Checkliste</option>
+              </select>
+              <button class="secondary" id="btn-schedule-add">Hinzufügen</button>
+              <button class="ghost small" id="btn-schedule-cancel" hidden>Abbrechen</button>
+            </div>
+            <div class="schedule-list" id="schedule-list"></div>
+          </div>
+
+          <div class="card vita-view-card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">VITA-ANSICHT</span>
+                <h3>Bildschirm und Status</h3>
+              </div>
+              <span class="tag" id="vita-version">—</span>
+            </div>
+            <div class="vita-view-actions">
+              <button class="secondary" id="btn-vita-shot">Screenshot anfordern</button>
+              <button class="secondary" id="btn-vita-live">Livebild starten</button>
+              <select id="vita-live-fps" title="Bilder pro Sekunde">
+                <option value="1">1 Bild/s</option>
+                <option value="2">2 Bilder/s</option>
+                <option value="4">4 Bilder/s</option>
+              </select>
+              <button class="ghost" id="btn-vita-clear">Bilder leeren</button>
+              <button class="ghost" id="btn-vita-export">Galerie exportieren</button>
+              <button class="ghost" id="btn-vita-compare">Vergleichen</button>
+              <button class="ghost" id="btn-vita-logs">Vita-Logs abrufen</button>
+              <button class="ghost" id="btn-vita-cancel">Aktion abbrechen</button>
+              <span class="hint" id="vita-shot-state">Noch kein Screenshot.</span>
+            </div>
+            <div class="vita-shot-wrap">
+              <img id="vita-shot" alt="Screenshot der PS Vita" hidden>
+            </div>
+            <div class="vita-gallery" id="vita-gallery"></div>
+            <div class="vita-compare" id="vita-compare" hidden></div>
+            <div class="vita-remote" id="vita-remote">
+              <div class="remote-pad">
+                <button class="remote-key" data-remote="up" aria-label="Steuerkreuz oben">▲</button>
+                <button class="remote-key" data-remote="left" aria-label="Steuerkreuz links">◀</button>
+                <button class="remote-key" data-remote="cross" aria-label="X">✕</button>
+                <button class="remote-key" data-remote="right" aria-label="Steuerkreuz rechts">▶</button>
+                <button class="remote-key" data-remote="down" aria-label="Steuerkreuz unten">▼</button>
+              </div>
+              <div class="remote-actions">
+                <button class="remote-key wide" data-remote="square">□ Details</button>
+                <button class="remote-key wide" data-remote="triangle">△ Diagnose</button>
+                <button class="remote-key wide" data-remote="circle">○ Zurück</button>
+                <button class="remote-key wide" data-remote="select">SELECT</button>
+                <button class="remote-key wide" data-remote="start">START</button>
+                <button class="remote-key wide" data-remote="l1">L1</button>
+                <button class="remote-key wide" data-remote="r1">R1</button>
+              </div>
+              <p class="hint">Fernsteuerung wird beim nächsten Statusabruf sofort ausgeliefert (Long-Poll). Klick auf den Screenshot sendet einen Touch an die Vita.</p>
+            </div>
+            <div class="result-box" id="vita-update" hidden></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">APP</span>
+                <h3>Allgemein</h3>
+              </div>
+            </div>
+            <div class="settings-grid">
+              <label class="switch">
+                <input type="checkbox" id="app-autostart">
+                <span></span>
+                Vita Deck mit Windows starten
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="app-start-minimized">
+                <span></span>
+                Minimiert im Tray starten
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="app-close-tray">
+                <span></span>
+                Fenster schließen → Tray
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="app-notifications">
+                <span></span>
+                Windows-Benachrichtigungen
+              </label>
+              <label class="preset-label">Backups behalten (max.)
+                <input id="backup-count" type="number" min="1" max="50" step="1" title="1–50 Sicherungen">
+              </label>
+              <label class="preset-label">Backups aufbewahren (Tage)
+                <input id="backup-days" type="number" min="1" max="365" step="1" title="1–365 Tage">
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="ui-large-text">
+                <span></span>
+                Große Schrift
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="ui-colorblind">
+                <span></span>
+                Farbenblind-sichere Statusfarben
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="ui-high-contrast">
+                <span></span>
+                Hoher Kontrast
+              </label>
+              <label class="preset-label">Schriftgröße
+                <select id="ui-font-scale">
+                  <option value="100">100 %</option>
+                  <option value="115">115 %</option>
+                  <option value="130">130 %</option>
+                </select>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="ui-reduced-motion">
+                <span></span>
+                Animationen reduzieren
+              </label>
+              <label class="preset-label">Sprache
+                <select id="ui-language">
+                  <option value="de">Deutsch</option>
+                  <option value="en">English</option>
+                </select>
+              </label>
+              <button class="ghost small" id="btn-lang-pack">Sprachpaket laden</button>
+              <label class="switch">
+                <input type="checkbox" id="app-auto-update">
+                <span></span>
+                Automatisch nach Updates suchen
+              </label>
+              <label>Update-URL (generischer Feed)
+                <input id="update-feed" type="text" spellcheck="false" placeholder="https://example.com/vita-deck/">
+              </label>
+              <label class="preset-label">Update-Kanal
+                <select id="update-channel">
+                  <option value="stable">Stable</option>
+                  <option value="beta">Beta</option>
+                </select>
+              </label>
+              <label class="switch">
+                <input type="checkbox" id="require-update-signature">
+                <span></span>
+                Update-Signatur erzwingen (Ed25519)
+              </label>
+              <div class="button-row">
+                <button class="ghost" id="btn-check-update">Jetzt prüfen</button>
+                <button class="ghost" id="btn-download-update" hidden>Herunterladen</button>
+                <button class="ghost" id="btn-install-update" hidden>Installieren</button>
+                <button class="ghost" id="btn-rollback">Vorherige Version …</button>
+              </div>
+              <div class="result-box" id="update-result" hidden></div>
+              <p class="hint" id="update-last">Noch keine Update-Prüfung.</p>
+              <div class="portable-update" id="portable-update-card">
+                <div class="portable-update-head">
+                  <span class="eyebrow">PORTABLES UPDATE</span>
+                  <span class="portable-update-status" id="portable-update-status">Status wird geladen …</span>
+                </div>
+                <div class="button-row">
+                  <button class="ghost small" id="btn-portable-download">Portables Update laden</button>
+                  <button class="ghost small" id="btn-portable-install" disabled>Installieren</button>
+                  <button class="ghost small danger-text" id="btn-portable-rollback" disabled>Rollback</button>
+                </div>
+              </div>
+              <div class="button-row">
+                <button class="secondary" id="btn-export-config">Konfiguration exportieren</button>
+                <button class="secondary" id="btn-export-config-secure">Sicher exportieren</button>
+                <button class="secondary" id="btn-import-config">Konfiguration importieren</button>
+                <button class="secondary" id="btn-import-config-secure">Sicher importieren</button>
+              </div>
+              <p class="hint">Exporte enthalten den Destiny-Token und die PIN. Nur vertrauenswürdig aufbewahren.</p>
+              <div class="button-row">
+                <button class="ghost" id="btn-open-data-2">Datenordner öffnen</button>
+                <button class="ghost" id="btn-open-log">Protokolldatei öffnen</button>
+                <button class="ghost" id="btn-support">Support-Paket erstellen</button>
+              </div>
+            </div>
+            <p class="hint" id="paths-hint">—</p>
+          </div>
+        </section>
+
+        <section class="view" id="view-doctor" data-view="doctor">
+          <div class="card doctor-hero">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">SELBSTTEST</span>
+                <h3>Vita Deck Doctor</h3>
+              </div>
+              <div class="button-row">
+                <button class="primary" id="btn-doctor-run">Alles prüfen</button>
+                <button class="ghost" id="btn-doctor-refresh">Neu laden</button>
+              </div>
+            </div>
+            <p class="hint">Prüft Brücke, LAN, Destiny-2-API, Token, Zeitabgleich, VPK, Firewall, Speicher, Logs und Backups. Fehler zeigen direkt die passende Reparatur.</p>
+            <div class="doctor-summary" id="doctor-summary">Noch nicht geprüft.</div>
+            <div class="audit-status-row">
+              <span class="audit-status-text" id="audit-status-text" role="status" aria-live="polite">Audit-Kette: noch nicht geprüft.</span>
+              <button class="ghost small" id="btn-audit-verify" type="button">Prüfen</button>
+            </div>
+            <div class="doctor-list" id="doctor-list"></div>
+          </div>
+
+          <div class="two-col">
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">SICHERUNGEN</span>
+                  <h3>Backup-Browser</h3>
+                </div>
+                <div class="button-row">
+                  <button class="ghost small" id="btn-backup-deck">Deck-Snapshot</button>
+                  <button class="ghost small" id="btn-backup-config">Config-Snapshot</button>
+                </div>
+              </div>
+              <h4 class="subhead">Deck-Sicherungen</h4>
+              <div class="backup-list" id="backup-deck-list"></div>
+              <h4 class="subhead">Konfigurations-Snapshots</h4>
+              <div class="backup-list" id="backup-config-list"></div>
+              <div class="backup-retention">
+                <label>Max. Sicherungen
+                  <input id="backup-count-doctor" type="number" min="1" max="50" step="1">
+                </label>
+                <label>Aufbewahrung (Tage)
+                  <input id="backup-days-doctor" type="number" min="1" max="365" step="1">
+                </label>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <div>
+                  <span class="eyebrow">HILFE</span>
+                  <h3>Fehlercodes &amp; Reparatur</h3>
+                </div>
+              </div>
+              <div class="doctor-help" id="doctor-help">
+                <div><strong>401</strong><span>PIN oder Geräte-Token ungültig. Gerät neu koppeln oder Token zurücksetzen.</span></div>
+                <div><strong>426</strong><span>Vita-App zu alt. Neue VPK installieren.</span></div>
+                <div><strong>429</strong><span>Zu viele Versuche. Eine Minute warten.</span></div>
+                <div><strong>Timeout</strong><span>Destiny 2 Tool, Firewall oder WLAN prüfen.</span></div>
+              </div>
+              <div class="button-row" style="margin-top:14px">
+                <button class="ghost small" id="btn-doctor-connection">Verbindung öffnen</button>
+                <button class="ghost small" id="btn-doctor-logs">Protokoll öffnen</button>
+                <button class="ghost small" id="btn-doctor-audit">Audit-CSV</button>
+                <button class="ghost small" id="btn-doctor-data">Datenordner</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-logs" data-view="logs">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <span class="eyebrow">DIAGNOSE</span>
+                <h3>Protokoll</h3>
+              </div>
+              <div class="button-row">
+                <button class="ghost small" id="btn-log-copy">Kopieren</button>
+                <button class="ghost small" id="btn-log-export">Export</button>
+                <button class="ghost small" id="btn-audit-export" title="Regel-Audit als CSV exportieren">Audit-CSV</button>
+                <button class="ghost small danger-text" id="btn-log-clear">Leeren</button>
+              </div>
+            </div>
+            <div class="log-filters">
+              <input id="log-search" type="search" placeholder="Protokoll durchsuchen …" autocomplete="off">
+              <select id="log-type">
+                <option value="">Alle Typen</option>
+                <option value="info">Info</option>
+                <option value="success">Erfolg</option>
+                <option value="warn">Warnung</option>
+                <option value="error">Fehler</option>
+              </select>
+            </div>
+            <div class="log-table" id="log-table"></div>
+          </div>
+        </section>
+
+        <section class="view" id="view-help" data-view="help">
+          <div class="card faq-card">
+            <div class="card-head">
+              <div><span class="eyebrow">FAQ</span><h3>Hilfe durchsuchen</h3></div>
+            </div>
+            <input id="faq-search" type="search" placeholder="Problem suchen, z. B. offline, Token, 429 …" autocomplete="off">
+            <div class="faq-list" id="faq-list"></div>
+          </div>
+          <div class="help-hero card">
+            <div>
+              <span class="eyebrow accent">ANLEITUNG</span>
+              <h2>Von der VPK bis zum ersten Tastendruck.</h2>
+              <p>Vita Deck besteht aus zwei Teilen: der nativen Vita-App und dieser PC-App. Die PC-App hält die Verbindung zum Destiny 2 Tool und liefert der Vita ein fertiges Tastenfeld mit Live-Daten.</p>
+            </div>
+            <div class="help-badge">
+              <span>VPK</span>
+              <strong id="help-vpk-state">wird geprüft</strong>
+            </div>
+          </div>
+
+          <div class="card about-card">
+            <img src="logo.png" alt="Vita Deck Logo">
+            <div>
+              <h3>Vita Deck <span id="about-version">3.17.0</span></h3>
+              <p class="body-text">Stream Deck für Destiny 2 auf der PlayStation Vita. Entwickelt von FreakItOut.</p>
+              <p class="hint">Server-Fingerprint: <code id="about-fingerprint">—</code> · Logo/Farben: Crimson 3.16</p>
+              <button class="ghost small" id="btn-about-support">Support-Paket erstellen</button>
+            </div>
+          </div>
+
+          <div class="help-grid">
+            <div class="card">
+              <h3>Was ist neu in 3.17.0</h3>
+              <ul class="key-list">
+                <li><kbd>Logo</kbd><span>Eigenes Tasten-Icon per PNG, Galerie-Miniaturen und Marken-Farben.</span></li>
+                <li><kbd>Seiten</kbd><span>Umbenennen per Tastatur, verschieben per L1/R1, Galerie leeren.</span></li>
+                <li><kbd>Sicherheit</kbd><span>Server-Fingerprint, Geräte-Token, Rechte und Tasten-Allowlist.</span></li>
+                <li><kbd>Update</kbd><span>Stable/Beta, Delta-Blockmap und Rollback.</span></li>
+                <li><kbd>Tests</kbd><span>51 Hardware-Prüfungen, Vita3K-Smoke und Support-Bundle.</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Barrierefreiheit</h3>
+              <p class="body-text">Schriftgröße 100/115/130 %, hoher Kontrast, reduzierte Animationen, Fokusrahmen, Tastatursteuerung im Deck-Editor und eine Fokusfalle in Dialogen.</p>
+            </div>
+          </div>
+
+          <div class="help-grid">
+            <div class="card">
+              <h3>Installation auf der Vita</h3>
+              <ol class="steps">
+                <li><strong>VitaShell öffnen</strong><span>Die Vita benötigt HENkaku / h-encore oder eine vergleichbare Homebrew-Umgebung.</span></li>
+                <li><strong>VPK übertragen</strong><span>Per USB oder FTP nach <code>ux0:/VitaDeck.vpk</code> kopieren.</span></li>
+                <li><strong>Installieren</strong><span>In VitaShell die Datei markieren und mit X installieren. Danach erscheint „Vita Deck“ im LiveArea.</span></li>
+                <li><strong>Starten &amp; verbinden</strong><span>Server suchen oder IP/PIN eintragen. START öffnet jederzeit die Einstellungen.</span></li>
+              </ol>
+            </div>
+            <div class="card">
+              <h3>Bedienung auf der Vita</h3>
+              <ul class="key-list">
+                <li><kbd>Touch</kbd><span>Taste antippen · Loadout lange drücken für Details</span></li>
+                <li><kbd>✕</kbd><span>Ausgewählte Taste auslösen</span></li>
+                <li><kbd>□</kbd><span>Loadout-Details der ausgewählten Taste</span></li>
+                <li><kbd>△</kbd><span>Diagnose, Cache leeren, neu laden</span></li>
+                <li><kbd>○</kbd><span>Detailansicht / Diagnose schließen</span></li>
+                <li><kbd>L</kbd><kbd>R</kbd><kbd>L1</kbd><kbd>R1</kbd><span>Seite wechseln · Wischen oder Fußzeilen-Pfeile gehen auch</span></li>
+                <li><kbd>SELECT</kbd><span>Daten neu laden</span></li>
+                <li><kbd>SELECT + START</kbd><span>PNG-Screenshot (auch in Diagnose/Dialogen)</span></li>
+                <li><kbd>START</kbd><span>Einstellungen öffnen</span></li>
+                <li><kbd>L1</kbd><span>Beim Start halten: Safe Mode (Cache ignorieren)</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Alle Aktionen (volle Stream-Deck-Parität)</h3>
+            <div class="api-table-wrap">
+              <table class="api-table">
+                <thead><tr><th>Aktion</th><th>Ziel im Destiny 2 Tool</th><th>Hinweis</th></tr></thead>
+                <tbody>
+                  <tr><td>Anzeige</td><td><code>/summary</code>, <code>/status</code>, <code>/inventory</code>, <code>/weekly</code>, <code>/xur</code>, <code>/priorities</code>, <code>/loadouts</code>, <code>/actions</code>, <code>/checklist</code>, <code>/materials</code>, <code>/postmaster</code>, <code>/reset</code>, <code>/version</code>, <code>/commands</code></td><td>Öffnet auf der Vita eine Detailansicht mit Live-Daten.</td></tr>
+                  <tr><td>Ansicht öffnen</td><td><code>/action/view?view=…</code></td><td>Übersicht, Builds, Woche, Sammlung, Händler.</td></tr>
+                  <tr><td>Loadout anwenden</td><td><code>/action/loadout?id=…|name=…</code></td><td>Loadout-Liste wird in der PC-App geladen.</td></tr>
+                  <tr><td>Loadout ergänzen</td><td><code>/action/loadout/missing?id=…|name=…</code></td><td>Legt nur fehlende Teile des Loadouts an.</td></tr>
+                  <tr><td>Loadout-Details</td><td><code>/loadout?id=…</code></td><td>Öffnet auf der Vita Items, Mods und Artifact-Perks eines Loadouts.</td></tr>                  <tr><td>Checkliste</td><td><code>/action/checklist</code>, <code>/action/checklist/toggle</code>, <code>/action/checklist/add</code>, <code>/action/checklist/reset</code></td><td>Punkt per Text oder ID abhaken, hinzufügen oder Woche zurücksetzen.</td></tr>
+                  <tr><td>Overlay</td><td><code>/action/overlay</code>, <code>/action/overlay/show|hide|enter|leave</code></td><td>Overlay umschalten, anzeigen, ausblenden oder Modus wechseln.</td></tr>
+                  <tr><td>Fenster & Ansichten</td><td><code>/action/inventory</code>, <code>/action/postmaster</code>, <code>/action/dashboard</code>, <code>/action/notes</code>, <code>/action/xur</code>, <code>/action/settings?tab=…</code></td><td>Öffnet die passende Seite im Destiny 2 Tool.</td></tr>
+                  <tr><td>System</td><td><code>/action/mini</code>, <code>/action/click-through</code></td><td>Minimodus bzw. Maus-Durchlassen umschalten.</td></tr>
+                  <tr><td>Daten neu laden</td><td><code>/action/refresh-inventory</code>, <code>/action/refresh-wishlist</code>, <code>/action/refresh</code></td><td>Inventar, Wunschliste oder Caches aktualisieren.</td></tr>
+                  <tr><td>Weekly-Digest</td><td><code>POST /action/digest</code></td><td>Optional mit Bestätigung auf der Vita.</td></tr>
+                  <tr><td>Poststelle leeren</td><td><code>POST /action/collect-postmaster</code></td><td>Optional mit Bestätigung; Lesemodus blockt.</td></tr>
+                  <tr><td>Spiel starten</td><td><code>/action/game/launch</code></td><td>Optional mit Bestätigung; Lesemodus blockt.</td></tr>
+                  <tr><td>Makro</td><td>bis zu 8 GET/POST-Pfade</td><td>Mehrere Tool-Aktionen nacheinander, getrennt durch Semikolon.</td></tr>
+                  <tr><td>Eigene Anfrage</td><td>freier Pfad, GET oder POST</td><td>Für Erweiterungen; nur Pfade innerhalb der Tool-API.</td></tr>
+                  <tr><td>Seite / Leer</td><td>—</td><td>Lokale Navigation bzw. Platzhalter.</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="help-grid">
+            <div class="card">
+              <h3>Wenn nichts ankommt</h3>
+              <ul class="faq">
+                <li><strong>Vita findet den PC nicht.</strong><span>Server-Suche in der PC-App aktiv? Firewall für Port 7374/TCP und 7375/UDP freigeben. Alternativ IP manuell eintragen.</span></li>
+                <li><strong>PIN ungültig.</strong><span>PIN in der PC-App neu erzeugen und auf der Vita unter START aktualisieren.</span></li>
+                <li><strong>Daten bleiben leer.</strong><span>Destiny 2 Tool muss laufen und die Stream-Deck-API aktiviert haben. Token prüfen.</span></li>
+                <li><strong>Bestätigung erscheint nicht.</strong><span>Bei Aktionen mit „Bestätigung“ aktiviert die Vita einen Sicherheitsdialog.</span></li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>Sicherheit</h3>
+              <p class="body-text">Die Brücke lauscht bewusst im lokalen Netzwerk, weil die Vita nicht auf <code>127.0.0.1</code> zugreifen kann. Beim ersten Verbinden koppelt sich die Vita per HMAC-Challenge; danach ist jede Anfrage mit einem Geräte-Token signiert (Nonce + Zeitfenster). Die PIN wird nur zur Kopplung benötigt. Nach acht Fehlversuchen pro Minute wird die IP temporär gesperrt. Der Destiny-Token verlässt den PC nie - die Vita spricht ausschließlich mit der Brücke.</p>
+              <p class="body-text muted">Die API-Antworten werden im LAN unverschlüsselt übertragen. Für öffentliche WLANs ist Vita Deck nicht gedacht.</p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="shortcuts-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-title">
+      <span class="eyebrow">HILFE</span>
+      <h3 id="shortcuts-title">Tastenkürzel</h3>
+      <div class="shortcut-list">
+        <div><kbd>Strg</kbd>+<kbd>K</kbd><span>Befehlspalette</span></div>
+        <div><kbd>Strg</kbd>+<kbd>S</kbd><span>Sofort speichern</span></div>
+        <div><kbd>Strg</kbd>+<kbd>Z</kbd><span>Rückgängig</span></div>
+        <div><kbd>Strg</kbd>+<kbd>Y</kbd><span>Wiederholen</span></div>
+        <div><kbd>Strg</kbd>+<kbd>C</kbd><span>Taste(n) kopieren</span></div>
+        <div><kbd>Strg</kbd>+<kbd>V</kbd><span>Taste(n) einfügen</span></div>
+        <div><kbd>Strg</kbd>+<kbd>A</kbd><span>Alle Tasten markieren</span></div>
+        <div><kbd>Entf</kbd><span>Auswahl leeren</span></div>
+        <div><kbd>F1</kbd><span>Diese Übersicht</span></div>
+      </div>
+      <div class="modal-actions">
+        <button class="primary" id="shortcuts-close">Schließen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="merge-backdrop" hidden>
+    <div class="modal merge-modal" role="dialog" aria-modal="true" aria-labelledby="merge-title">
+      <span class="eyebrow">DECK ZUSAMMENFÜHREN</span>
+      <h3 id="merge-title">Deck zusammenführen</h3>
+      <p class="hint" id="merge-subtitle"></p>
+      <label class="preset-label merge-strategy">Strategie
+        <select id="merge-strategy">
+          <option value="incoming">Import gewinnt (incoming)</option>
+          <option value="current">Lokal gewinnt (current)</option>
+          <option value="manual">Nur prüfen (manual)</option>
+        </select>
+      </label>
+      <div class="merge-summary" id="merge-summary">Vorschau wird berechnet …</div>
+      <div class="merge-conflicts" id="merge-conflicts"></div>
+      <p class="merge-hint hint" id="merge-hint"></p>
+      <div class="modal-actions">
+        <button class="secondary" id="merge-cancel">Abbrechen</button>
+        <button class="primary" id="merge-apply">Zusammenführen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <span class="eyebrow" id="modal-eyebrow">BESTÄTIGEN</span>
+      <h3 id="modal-title">Sicher?</h3>
+      <p id="modal-message"></p>
+      <div class="modal-actions">
+        <button class="secondary" id="modal-cancel">Abbrechen</button>
+        <button class="primary danger" id="modal-confirm">Bestätigen</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="palette-backdrop" id="palette-backdrop" hidden>
+    <div class="palette" role="dialog" aria-modal="true" aria-label="Befehlspalette">
+      <input id="palette-input" type="search" placeholder="Befehl suchen … (Strg+K)" autocomplete="off">
+      <div class="palette-list" id="palette-list"></div>
+    </div>
+  </div>
+
+  <script src="vendor/qrcode.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

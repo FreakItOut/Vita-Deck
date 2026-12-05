@@ -1,0 +1,67 @@
+name: Vita Build
+
+# Baut das VPK auf einem Windows-Runner mit installiertem VitaSDK.
+# Voraussetzungen auf dem Runner:
+#   - VitaSDK unter C:\vitasdk oder in VITASDK
+#   - Node.js 22 und Python 3 mit Pillow
+# Der Lauf ist manuell, weil GitHub-gehostete Runner kein VitaSDK mitbringen.
+
+on:
+  workflow_dispatch:
+    inputs:
+      verify_repro:
+        description: 'VPK zweimal bauen und SHA-256 vergleichen (dauert länger)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vita-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  vpk:
+    runs-on: [self-hosted, windows, x64]
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: python -m pip install pillow
+      - run: npm run assets
+      - run: powershell -ExecutionPolicy Bypass -File tools/build-vita.ps1 -SkipAssets
+      - run: npm run verify:vpk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: VitaDeck-vpk
+          path: dist/VitaDeck.vpk
+          if-no-files-found: error
+
+  repro:
+    if: github.event.inputs.verify_repro == 'true'
+    runs-on: [self-hosted, windows, x64]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: python -m pip install pillow
+      - run: npm run assets
+      - name: VPK zweimal bauen und vergleichen
+        run: powershell -ExecutionPolicy Bypass -File tools/verify-repro.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: repro-report
+          path: |
+            build/repro-report.json
+            build/repro-report.md
+          if-no-files-found: warn

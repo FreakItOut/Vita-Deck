@@ -1,0 +1,74 @@
+﻿name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Syntax prüfen
+        run: npm run check:syntax
+      - name: Lizenzen scannen
+        run: npm run licenses
+      - name: SBOM erzeugen
+        run: npm run sbom
+      - name: Abhängigkeits-Audit (Produktion)
+        # Blockierend: electron-updater ist auf 6.8.11 (builder-util-runtime
+        # 9.7.0) gehoben, damit `npm audit --omit=dev --audit-level=high`
+        # 0 High-Findings meldet. Das JSON landet zusätzlich als Artefakt.
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force -Path build | Out-Null
+          & npm run --silent audit:deps -- --json | Set-Content -Encoding utf8 build/audit.json
+          $code = $LASTEXITCODE
+          if (-not (Test-Path build/audit.json)) { Set-Content -Encoding utf8 build/audit.json '{}' }
+          exit $code
+      - name: Ops-Berichte hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ops-reports
+          path: |
+            build/syntax-report.json
+            build/licenses.json
+            build/licenses.md
+            build/sbom.cdx.json
+            build/audit.json
+          if-no-files-found: warn
+
+  test:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run test:coverage
+      - run: npx playwright test
+      - run: npm run smoke:ui
+      - run: npm run verify:release
+        continue-on-error: true

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Vita Deck Mini</title>
+<style>
+body{margin:0;background:#08080a;color:#f2f3f5;font-family:'Segoe UI',sans-serif;user-select:none}
+header{display:flex;align-items:center;gap:6px;padding:8px;border-bottom:1px solid #2a2228}
+header strong{font-size:12px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+button{background:#131316;color:#f2f3f5;border:1px solid #2a2228;border-radius:8px;cursor:pointer}
+header button{padding:4px 8px}
+button#audit{padding:4px 6px;font-size:10px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:8px}
+.grid button{min-height:56px;padding:4px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:10px;text-align:left}
+.grid button strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.grid button span{color:#9a9aa2;font-size:9px}
+.grid button.empty{opacity:.35}
+</style>
+</head>
+<body>
+<header>
+<button id="prev">‹</button>
+<strong id="page">Seite</strong>
+<button id="next">›</button>
+<button id="audit" title="Regel-Audit als CSV exportieren">CSV</button>
+</header>
+<div class="grid" id="grid"></div>
+<script>
+let config=null,page=Number(localStorage.getItem('vd-mini-page')||0);
+function render(){
+  if(!config)return;
+  const pages=config.pages||[];
+  if(page>=pages.length)page=0;
+  const current=pages[page]||{name:'Seite',buttons:[]};
+  document.querySelector('#page').textContent=(page+1)+' / '+pages.length+' · '+current.name;
+  const grid=document.querySelector('#grid');
+  grid.replaceChildren(...(current.buttons||[]).slice(0,8).map((button,index)=>{
+    const el=document.createElement('button');
+    const empty=button.op==='none'&&!button.label;
+    el.className=empty?'empty':'';
+    el.style.borderColor=button.color||'#2a2228';
+    el.innerHTML='<strong>'+String(button.label||'Leer').replace(/[<>&]/g,'')+'</strong><span>'+String(button.op||'')+'</span>';
+    el.onclick=async()=>{
+      if(button.op==='none')return;
+      el.style.opacity='.5';
+      try{await window.vitaDeck.testAction(button);}catch(e){}
+      setTimeout(()=>{el.style.opacity='1';},400);
+    };
+    return el;
+  }));
+}
+async function load(){
+  try{config=(await window.vitaDeck.getState()).config.deck;}catch(e){return;}
+  render();
+}
+document.querySelector('#prev').onclick=()=>{page=(page+ (config?config.pages.length:1)-1)%Math.max(1,config?config.pages.length:1);localStorage.setItem('vd-mini-page',String(page));render();};
+document.querySelector('#next').onclick=()=>{page=(page+1)%Math.max(1,config?config.pages.length:1);localStorage.setItem('vd-mini-page',String(page));render();};
+document.querySelector('#audit').onclick=async()=>{
+  const bridge=window.vitaDeck;
+  const label=document.querySelector('#page');
+  if(!bridge||typeof bridge.exportAudit!=='function'){label.textContent='Audit-Export nicht verfügbar';setTimeout(render,2200);return;}
+  try{
+    const result=await bridge.exportAudit({format:'csv',mini:true});
+    label.textContent=result&&result.ok!==false?'Audit-CSV gespeichert':((result&&result.error)||'Export fehlgeschlagen');
+  }catch(error){label.textContent='Export fehlgeschlagen';}
+  setTimeout(render,2400);
+};
+load();setInterval(load,5000);
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+{
+  "name": "vita-deck",
+  "version": "3.41.1",
+  "description": "Vita Deck – PS Vita Stream Deck für das Destiny 2 Tool von FreakItOut",
+  "main": "electron/main.js",
+  "author": "FreakItOut",
+  "license": "MIT",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron . --dev",
+    "smoke": "electron . --smoke",
+    "smoke:ui": "electron . --smoke --smoke-ui",
+    "test:ui": "electron . --smoke --smoke-ui",
+    "test:e2e": "playwright test",
+    "mock": "node tools/mock-d2.js",
+    "test:bridge": "node tools/bridge-test.js",
+    "test:net-policy": "node tools/net-policy-test.js",
+    "test:redact": "node tools/redact-test.js",
+    "test:deck": "node tools/deck-file-test.js",
+    "test:deck-backup": "node tools/deck-backup-test.js",
+    "test:secure": "node tools/secure-config-test.js",
+    "test:audit-checkpoint": "node tools/audit-checkpoint-test.js",
+    "test:signature": "node tools/update-signature-test.js",
+    "test:contract": "node tools/d2-contract-test.js",
+    "test:openapi": "node tools/d2-openapi-diff.js",
+    "test:migration": "node tools/config-migration-test.js",
+    "test:streamdeck": "node tools/streamdeck-import-test.js",
+    "test:d2-integration": "node tools/d2-integration-test.js",
+    "test:soak": "node tools/soak-test.js",
+    "test:perf": "node tools/perf-test.js",
+    "test:coverage": "c8 --reporter=text-summary node tools/bridge-test.js",
+    "test:protocol": "node tools/protocol-test.js",
+    "test:fuzz-http": "node tools/http-fuzz-test.js",
+    "test:parser": "powershell -ExecutionPolicy Bypass -File tools/test-parser.ps1",
+    "test:atlas": "node tools/atlas-test.js",
+    "test:streamdeck-plugin": "node tools/streamdeck-plugin-test.js",
+    "test:plugin-sandbox": "node tools/plugin-sandbox-test.js",
+    "test:plugin-net-policy": "node tools/plugin-net-policy-test.js",
+    "test:plugin-consent": "node tools/plugin-consent-test.js",
+    "test:i18n": "node tools/i18n-test.js",
+    "test:qr": "node tools/qr-test.js",
+    "test:icons": "node tools/icon-test.js",
+    "test:fault": "node tools/fault-test.js",
+    "test:fuzz": "node tools/config-fuzz.js",
+    "test:vita3k": "node tools/vita3k-test-server.js",
+    "test:vita3k:smoke": "node tools/vita3k-smoke.js",
+    "test:hardware": "powershell -ExecutionPolicy Bypass -File tools/vita-hardware-test.ps1",
+    "test:hardware:all": "powershell -ExecutionPolicy Bypass -File tools/hardware-matrix.ps1 -AllPages",
+    "test": "npm run test:bridge && npm run test:net-policy && npm run test:redact && npm run test:deck && npm run test:deck-backup && npm run test:secure && npm run test:audit-checkpoint && npm run test:signature && npm run test:migration && npm run test:streamdeck && npm run test:streamdeck-plugin && npm run test:plugin-sandbox && npm run test:plugin-net-policy && npm run test:plugin-consent && npm run test:i18n && npm run test:qr && npm run test:icons && npm run test:fault && npm run test:d2-integration && npm run test:contract && npm run test:openapi && npm run test:perf && npm run test:protocol && npm run test:fuzz-http && npm run test:parser && npm run test:atlas && npm run test:fuzz && npm run test:ops",
+    "test:ops": "node tools/ops-tools-test.js",
+    "check:syntax": "node tools/check-syntax.js",
+    "audit:deps": "npm audit --omit=dev --audit-level=high",
+    "licenses": "node tools/licenses.js",
+    "sbom": "node tools/sbom.js",
+    "health:score": "node tools/health-score.js",
+    "verify:repro": "powershell -ExecutionPolicy Bypass -File tools/verify-repro.ps1",
+    "verify:vpk": "python tools/verify-vpk.py dist/VitaDeck.vpk",
+    "verify:release": "node tools/check-release.js",
+    "assets": "powershell -ExecutionPolicy Bypass -File tools/make-assets.ps1",
+    "build:vita": "powershell -ExecutionPolicy Bypass -File tools/build-vita.ps1",
+    "build:vita:release": "powershell -ExecutionPolicy Bypass -File tools/build-vita.ps1 -SkipAssets",
+    "build:streamdeck": "powershell -ExecutionPolicy Bypass -File tools/build-streamdeck-plugin.ps1",
+    "checksums": "node tools/make-checksums.js",
+    "dist": "npm run assets && npm run build:streamdeck && npm run build:vita:release && electron-builder --win portable nsis && node tools/make-checksums.js && node tools/make-package-manifests.js && node tools/make-update-feed.js && node tools/check-release.js",
+    "publish:bundle": "node tools/make-publish-bundle.js",
+    "check:gh-release": "node tools/check-gh-release.js"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.10.1",
+    "@playwright/test": "^1.49.0",
+    "c8": "^10.1.3",
+    "electron": "33.4.11",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.freakitout.vitadeck",
+    "productName": "Vita Deck",
+    "files": [
+      "electron/**/*",
+      "renderer/**/*",
+      "assets/**/*",
+      "package.json"
+    ],
+    "asarUnpack": [
+      "assets/vita/**",
+      "node_modules/@jitl/quickjs-*/dist/*.wasm"
+    ],
+    "win": {
+      "icon": "build/icon.ico",
+      "target": [
+        "portable",
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "runAfterFinish": true,
+      "installerHeaderIcon": "build/icon.ico",
+      "installerHeader": "build/installerHeader.bmp",
+      "installerSidebar": "build/installerSidebar.bmp"
+    },
+    "directories": {
+      "output": "release"
+    }
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11",
+    "qrcode-generator": "^2.0.4",
+    "quickjs-emscripten": "^0.32.0"
+  }
+}

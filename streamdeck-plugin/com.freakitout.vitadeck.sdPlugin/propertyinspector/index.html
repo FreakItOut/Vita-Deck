@@ -1,0 +1,595 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <title>Vita Deck</title>
+  <style>
+    body { margin: 0; padding: 10px; font-family: "Segoe UI", sans-serif; font-size: 12px; color: #f2f3f5; background: #1b1d22; }
+    h2 { margin: 0 0 10px; font-size: 13px; color: #c9ced8; letter-spacing: .08em; text-transform: uppercase; }
+    h3 { margin: 0 0 4px; font-size: 11px; color: #c9ced8; letter-spacing: .08em; text-transform: uppercase; }
+    label { display: block; margin: 8px 0 3px; color: #aab4c8; }
+    input, select { width: 100%; box-sizing: border-box; padding: 6px 8px; border-radius: 6px; border: 1px solid #394052; background: #111318; color: #f2f3f5; }
+    .row { display: grid; grid-template-columns: 1fr 90px; gap: 8px; }
+    .hint { color: #7f8da6; font-size: 10px; margin: 8px 0 0; line-height: 1.4; }
+    .hidden { display: none; }
+    button { width: 100%; padding: 6px 8px; border-radius: 6px; border: 1px solid #394052; background: #2a3140; color: #f2f3f5; cursor: pointer; }
+    button:hover { background: #35405a; }
+    button:disabled { opacity: .45; cursor: default; }
+    .section { border-top: 1px solid #2c3342; margin-top: 12px; padding-top: 10px; }
+    .step-list { display: flex; flex-direction: column; gap: 8px; margin: 6px 0; }
+    .step-row { border: 1px solid #2c3342; border-radius: 8px; padding: 6px 8px; background: #15181f; }
+    .step-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+    .step-index { font-weight: 600; color: #c9ced8; }
+    .step-tools { display: flex; gap: 4px; }
+    .step-tools button { width: auto; padding: 1px 7px; font-size: 11px; }
+    .step-fields { display: grid; grid-template-columns: 1fr 1fr 74px; gap: 6px; }
+    .step-fields label { margin: 0 0 2px; font-size: 10px; }
+    .preview { margin-top: 6px; padding: 6px 8px; border-radius: 6px; background: #111318; border: 1px solid #2c3342; color: #aab4c8; font-family: Consolas, monospace; font-size: 10px; white-space: pre-line; }
+    .activity-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 8px; }
+    .activity-grid label { margin: 0 0 2px; }
+    .switch { display: flex; align-items: center; gap: 8px; margin: 6px 0; color: #d6dbe6; }
+    .switch input { width: auto; margin: 0; }
+    .switch input:disabled + span { opacity: .45; }
+  </style>
+</head>
+<body>
+  <h2>Vita Deck</h2>
+  <div class="row">
+    <div>
+      <label for="host">PC-Adresse</label>
+      <input id="host" type="text" placeholder="192.168.1.10" spellcheck="false">
+    </div>
+    <div>
+      <label for="port">Port</label>
+      <input id="port" type="number" min="1" max="65535" step="1" value="7374">
+    </div>
+  </div>
+  <label for="pin">PIN</label>
+  <input id="pin" type="text" maxlength="8" inputmode="numeric" placeholder="123456">
+  <label for="mode">Aktion</label>
+  <select id="mode">
+    <option value="button">Deck-Taste auslösen</option>
+    <option value="page">Vita-Seite wechseln</option>
+    <option value="custom">Eigene Aktion</option>
+    <option value="multi">Ablauf (Schritte)</option>
+  </select>
+  <div id="page-mode" class="hidden">
+    <label for="pageTarget">Zielseite</label>
+    <select id="pageTarget">
+      <option value="1">Seite 1</option>
+      <option value="2">Seite 2</option>
+      <option value="3">Seite 3</option>
+      <option value="4">Seite 4</option>
+      <option value="5">Seite 5</option>
+      <option value="6">Seite 6</option>
+      <option value="7">Seite 7</option>
+      <option value="8">Seite 8</option>
+    </select>
+    <p class="hint">Wechselt die Vita über L1/R1 auf diese Seite; die Deck-Taste bleibt unverändert.</p>
+  </div>
+  <div id="button-mode">
+    <div class="row">
+      <div>
+        <label for="pagePick">Seite</label>
+        <select id="pagePick"></select>
+      </div>
+      <div>
+        <label>&nbsp;</label>
+        <button id="reload" type="button" title="Deck vom PC laden">Neu laden</button>
+      </div>
+    </div>
+    <label for="buttonPick">Taste</label>
+    <select id="buttonPick"></select>
+    <label for="buttonId">Tasten-ID (manuell)</label>
+    <input id="buttonId" type="text" placeholder="z. B. b_postmaster" spellcheck="false">
+    <p class="hint" id="configHint">Seite wählen oder ID eintragen. „Neu laden“ holt das Deck über die Brücke.</p>
+  </div>
+  <div id="custom-mode" class="hidden">
+    <label for="op">Operation</label>
+    <input id="op" type="text" list="stepOps" placeholder="toast, view, loadout, workflow …" spellcheck="false">
+    <label for="target">Ziel</label>
+    <input id="target" type="text" placeholder="z. B. Weekly-Reset erledigt" spellcheck="false">
+  </div>
+  <div id="multi-mode" class="hidden">
+    <label>Schritte (max. 8)</label>
+    <div id="stepList" class="step-list"></div>
+    <button id="stepAdd" type="button">+ Schritt</button>
+    <div class="preview" id="stepPreview"></div>
+    <p class="hint">Schritte laufen nacheinander, nach jedem Schritt folgt die eingestellte Pause. Bei einem Fehler stoppt der Ablauf sofort. „button“ + Tasten-ID nutzt die vorhandene Deck-Taste, „page“ + 1–8 blättert per L1/R1.</p>
+  </div>
+  <label for="label">Titel</label>
+  <input id="label" type="text" maxlength="40" placeholder="Vita Deck">
+  <label for="iconFile">Tastenbild (PNG, optional)</label>
+  <input id="iconFile" type="file" accept="image/png">
+  <button id="iconClear" type="button">Eigenes Bild entfernen</button>
+  <p class="hint" id="iconHint">Ohne eigenes Bild wird die Deckfarbe als Kachel verwendet. Max. 80 KB.</p>
+  <div class="section">
+    <h3>Anzeige</h3>
+    <label class="switch" for="dynamicImage">
+      <input id="dynamicImage" type="checkbox" checked>
+      <span>Dynamisches Bild</span>
+    </label>
+    <label class="switch" for="imageBadge">
+      <input id="imageBadge" type="checkbox" checked>
+      <span>Badge im Bild</span>
+    </label>
+    <p class="hint" id="displayHint">Dynamische Kacheln zeigen Titel, Badge sowie OK-, Fehler- und Cooldown-Zustand. Mit eigenem PNG bleibt das eigene Bild aktiv.</p>
+  </div>
+  <div class="section">
+    <h3>Aktivität → Seite</h3>
+    <p class="hint">Beim Wechsel der Destiny-Aktivität springt die Vita einmalig auf die gewählte Seite. „aus“ lässt die Seite unverändert.</p>
+    <div class="activity-grid">
+      <div>
+        <label for="actNightfall">Nachtfall</label>
+        <select id="actNightfall"></select>
+      </div>
+      <div>
+        <label for="actPvp">Crucible</label>
+        <select id="actPvp"></select>
+      </div>
+      <div>
+        <label for="actRaid">Raid</label>
+        <select id="actRaid"></select>
+      </div>
+      <div>
+        <label for="actOther">Sonstiges</label>
+        <select id="actOther"></select>
+      </div>
+    </div>
+  </div>
+  <p class="hint">Die PIN steht in der Vita-Deck-App unter Verbindung. Die Aktion wird über die lokale Brücke gesendet.</p>
+  <datalist id="stepOps">
+    <option value="toast"></option>
+    <option value="view"></option>
+    <option value="loadout"></option>
+    <option value="workflow"></option>
+    <option value="macro"></option>
+    <option value="button"></option>
+    <option value="page"></option>
+    <option value="page-next"></option>
+    <option value="page-prev"></option>
+  </datalist>
+  <datalist id="buttonIds"></datalist>
+  <script>
+    let websocket = null;
+    let inspectorUUID = null;
+    let inspectorAction = null;
+    let pagesCache = [];
+    let stepDraft = [];
+    let settings = {
+      host: '127.0.0.1', port: 7374, pin: '', buttonId: '', op: 'toast', target: '', label: 'Vita Deck',
+      iconData: '', steps: [], activityPages: { nightfall: 0, pvp: 0, raid: 0, other: 0 },
+      dynamicImage: true, imageBadge: true
+    };
+
+    const ACTIVITY_FIELDS = [
+      ['actNightfall', 'nightfall'],
+      ['actPvp', 'pvp'],
+      ['actRaid', 'raid'],
+      ['actOther', 'other']
+    ];
+
+    function $(id) { return document.getElementById(id); }
+
+    function send(event, payload) {
+      if (!websocket || websocket.readyState !== 1) return;
+      websocket.send(JSON.stringify({ event, context: inspectorUUID, action: inspectorAction, payload }));
+    }
+
+    function clampPage(value) {
+      const page = Math.round(Number(value) || 0);
+      return page >= 1 && page <= 8 ? page : 0;
+    }
+
+    function normalizeFlag(value, fallback) {
+      if (value === undefined || value === null || value === '') return fallback;
+      if (typeof value === 'boolean') return value;
+      if (typeof value === 'number') return value !== 0;
+      const text = String(value).trim().toLowerCase();
+      if (text === 'false' || text === '0' || text === 'off' || text === 'aus' || text === 'nein' || text === 'no') return false;
+      if (text === 'true' || text === '1' || text === 'on' || text === 'an' || text === 'ja' || text === 'yes') return true;
+      return fallback;
+    }
+
+    function syncDisplayOptions() {
+      const dynamic = normalizeFlag(settings.dynamicImage, true);
+      $('dynamicImage').checked = dynamic;
+      $('imageBadge').checked = normalizeFlag(settings.imageBadge, true);
+      $('imageBadge').disabled = !dynamic;
+      $('displayHint').textContent = dynamic
+        ? 'Dynamische Kacheln zeigen Titel, Badge sowie OK-, Fehler- und Cooldown-Zustand. Mit eigenem PNG bleibt das eigene Bild aktiv.'
+        : 'Einfarbige Kachel ohne Titel oder Badge. Mit eigenem PNG bleibt das eigene Bild aktiv.';
+    }
+
+    function normalizeDraftSteps(value) {
+      if (!Array.isArray(value)) return [];
+      return value.slice(0, 8)
+        .filter((step) => step && typeof step === 'object' && String(step.op || '').trim())
+        .map((step) => ({
+          op: String(step.op || '').trim().slice(0, 24),
+          target: String(step.target || '').trim().slice(0, 160),
+          delayMs: Math.max(0, Math.min(10000, Math.round(Number(step.delayMs) || 0)))
+        }));
+    }
+
+    function findButton(id) {
+      for (const page of pagesCache) {
+        for (const button of page.buttons || []) {
+          if (button.id === id) return button;
+        }
+      }
+      return null;
+    }
+
+    function fillButtonIds() {
+      const list = $('buttonIds');
+      list.replaceChildren();
+      for (const page of pagesCache) {
+        for (const button of page.buttons || []) {
+          const option = document.createElement('option');
+          option.value = button.id;
+          option.label = button.label || button.id;
+          list.append(option);
+        }
+      }
+    }
+
+    function fillButtonPicker(selectedId) {
+      const picker = $('buttonPick');
+      const pageIndex = Math.max(0, Number($('pagePick').value) || 0);
+      const page = pagesCache[pageIndex];
+      picker.replaceChildren();
+      const empty = document.createElement('option');
+      empty.value = '';
+      empty.textContent = pagesCache.length ? '— keine Auswahl —' : 'Keine Daten';
+      picker.append(empty);
+      (page ? page.buttons : []).forEach((button) => {
+        const option = document.createElement('option');
+        option.value = button.id;
+        option.textContent = `${button.label}${button.sub ? ' · ' + button.sub : ''}`;
+        picker.append(option);
+      });
+      if (selectedId && findButton(selectedId)) {
+        const owner = pagesCache.findIndex((entry) => (entry.buttons || []).some((button) => button.id === selectedId));
+        if (owner >= 0 && Number($('pagePick').value) !== owner) {
+          $('pagePick').value = String(owner);
+          fillButtonPicker(selectedId);
+          return;
+        }
+        picker.value = selectedId;
+      }
+      $('buttonId').value = picker.value || $('buttonId').value;
+    }
+
+    function fillPages(selectedId) {
+      const pagePick = $('pagePick');
+      pagePick.replaceChildren();
+      pagesCache.forEach((page, index) => {
+        const option = document.createElement('option');
+        option.value = String(index);
+        option.textContent = `${index + 1}. ${page.name}`;
+        pagePick.append(option);
+      });
+      if (!pagesCache.length) {
+        const option = document.createElement('option');
+        option.value = '0';
+        option.textContent = 'Keine Seiten geladen';
+        pagePick.append(option);
+      }
+      fillButtonIds();
+      fillButtonPicker(selectedId || $('buttonId').value.trim());
+    }
+
+    function requestConfig() {
+      send('sendToPlugin', {
+        command: 'config',
+        host: $('host').value.trim() || '127.0.0.1',
+        port: Math.max(1, Math.min(65535, Number($('port').value) || 7374)),
+        pin: $('pin').value.trim()
+      });
+    }
+
+    function fillActivitySelects(pages) {
+      const source = pages && typeof pages === 'object' ? pages : {};
+      for (const [id, key] of ACTIVITY_FIELDS) {
+        const select = $(id);
+        select.replaceChildren();
+        for (let page = 0; page <= 8; page++) {
+          const option = document.createElement('option');
+          option.value = String(page);
+          option.textContent = page === 0 ? 'aus' : `Seite ${page}`;
+          select.append(option);
+        }
+        select.value = String(clampPage(source[key]));
+      }
+    }
+
+    function collectActivityPages() {
+      const pages = {};
+      for (const [id, key] of ACTIVITY_FIELDS) pages[key] = clampPage($(id).value);
+      return pages;
+    }
+
+    function updateStepPreview() {
+      const lines = stepDraft.map((step, index) => {
+        const target = step.target ? ` · ${step.target}` : '';
+        const delay = step.delayMs ? ` → ${step.delayMs} ms` : '';
+        return `${index + 1}. ${step.op || '—'}${target}${delay}`;
+      });
+      $('stepPreview').textContent = lines.length
+        ? lines.join('\n')
+        : 'Keine Schritte – die Einzelaktion wird verwendet.';
+    }
+
+    function moveStep(index, delta) {
+      const target = index + delta;
+      if (target < 0 || target >= stepDraft.length) return;
+      const item = stepDraft.splice(index, 1)[0];
+      stepDraft.splice(target, 0, item);
+      renderSteps();
+      collect();
+    }
+
+    function removeStep(index) {
+      stepDraft.splice(index, 1);
+      renderSteps();
+      collect();
+    }
+
+    function addStep() {
+      if (stepDraft.length >= 8) return;
+      stepDraft.push({ op: 'toast', target: '', delayMs: 250 });
+      renderSteps();
+      collect();
+    }
+
+    function stepField(labelText, control) {
+      const box = document.createElement('div');
+      const label = document.createElement('label');
+      label.textContent = labelText;
+      box.append(label, control);
+      return box;
+    }
+
+    function renderSteps() {
+      const list = $('stepList');
+      list.replaceChildren();
+      if (!stepDraft.length) {
+        const empty = document.createElement('p');
+        empty.className = 'hint';
+        empty.textContent = 'Noch keine Schritte.';
+        list.append(empty);
+      }
+      stepDraft.forEach((step, index) => {
+        const row = document.createElement('div');
+        row.className = 'step-row';
+        const head = document.createElement('div');
+        head.className = 'step-head';
+        const number = document.createElement('span');
+        number.className = 'step-index';
+        number.textContent = `Schritt ${index + 1}`;
+        const tools = document.createElement('div');
+        tools.className = 'step-tools';
+        const up = document.createElement('button');
+        up.type = 'button';
+        up.textContent = '↑';
+        up.title = 'Nach oben';
+        up.disabled = index === 0;
+        up.addEventListener('click', () => moveStep(index, -1));
+        const down = document.createElement('button');
+        down.type = 'button';
+        down.textContent = '↓';
+        down.title = 'Nach unten';
+        down.disabled = index === stepDraft.length - 1;
+        down.addEventListener('click', () => moveStep(index, 1));
+        const remove = document.createElement('button');
+        remove.type = 'button';
+        remove.textContent = '✕';
+        remove.title = 'Schritt entfernen';
+        remove.addEventListener('click', () => removeStep(index));
+        tools.append(up, down, remove);
+        head.append(number, tools);
+
+        const fields = document.createElement('div');
+        fields.className = 'step-fields';
+        const opInput = document.createElement('input');
+        opInput.type = 'text';
+        opInput.setAttribute('list', 'stepOps');
+        opInput.placeholder = 'toast';
+        opInput.spellcheck = false;
+        opInput.value = step.op;
+        opInput.addEventListener('input', () => {
+          step.op = opInput.value.trim().slice(0, 24);
+          updateStepPreview();
+          collect();
+        });
+        const targetInput = document.createElement('input');
+        targetInput.type = 'text';
+        targetInput.setAttribute('list', 'buttonIds');
+        targetInput.placeholder = 'Ziel / ID';
+        targetInput.spellcheck = false;
+        targetInput.value = step.target;
+        targetInput.addEventListener('input', () => {
+          step.target = targetInput.value.trim().slice(0, 160);
+          updateStepPreview();
+          collect();
+        });
+        const delayInput = document.createElement('input');
+        delayInput.type = 'number';
+        delayInput.min = '0';
+        delayInput.max = '10000';
+        delayInput.step = '50';
+        delayInput.value = String(step.delayMs || 0);
+        delayInput.addEventListener('input', () => {
+          step.delayMs = Math.max(0, Math.min(10000, Math.round(Number(delayInput.value) || 0)));
+          updateStepPreview();
+          collect();
+        });
+        fields.append(
+          stepField('Operation', opInput),
+          stepField('Ziel', targetInput),
+          stepField('Pause ms', delayInput)
+        );
+
+        row.append(head, fields);
+        list.append(row);
+      });
+      $('stepAdd').disabled = stepDraft.length >= 8;
+      updateStepPreview();
+    }
+
+    function applyMode() {
+      const mode = $('mode').value;
+      $('button-mode').classList.toggle('hidden', mode !== 'button');
+      $('custom-mode').classList.toggle('hidden', mode !== 'custom');
+      $('page-mode').classList.toggle('hidden', mode !== 'page');
+      $('multi-mode').classList.toggle('hidden', mode !== 'multi');
+    }
+
+    function collect() {
+      const mode = $('mode').value;
+      const custom = mode === 'custom';
+      const pageMode = mode === 'page';
+      const multi = mode === 'multi';
+      const picked = $('buttonPick').value;
+      settings = {
+        host: $('host').value.trim() || '127.0.0.1',
+        port: Math.max(1, Math.min(65535, Number($('port').value) || 7374)),
+        pin: $('pin').value.trim(),
+        buttonId: mode === 'button' ? (picked || $('buttonId').value.trim()) : '',
+        op: multi ? 'multi' : custom ? ($('op').value.trim() || 'toast') : (pageMode ? 'page' : 'button'),
+        target: custom ? $('target').value.trim() : (pageMode ? String(Math.max(0, Math.min(7, Number($('pageTarget').value) - 1))) : ''),
+        label: custom
+          ? ($('label').value.trim() || 'Vita Deck')
+          : pageMode
+            ? `Seite ${Math.max(1, Math.min(8, Number($('pageTarget').value) || 1))}`
+            : multi
+              ? ($('label').value.trim() || 'Vita Deck')
+              : (findButton(picked) ? findButton(picked).label : ($('label').value.trim() || 'Vita Deck')),
+        steps: multi ? stepDraft.map((step) => ({ ...step })) : [],
+        activityPages: collectActivityPages(),
+        iconData: String(settings.iconData || ''),
+        dynamicImage: normalizeFlag(settings.dynamicImage, true),
+        imageBadge: normalizeFlag(settings.imageBadge, true)
+      };
+      send('setSettings', settings);
+    }
+
+    function fill(values) {
+      settings = Object.assign({}, settings, values || {});
+      settings.dynamicImage = normalizeFlag(settings.dynamicImage, true);
+      settings.imageBadge = normalizeFlag(settings.imageBadge, true);
+      $('host').value = settings.host || '127.0.0.1';
+      $('port').value = settings.port || 7374;
+      $('pin').value = settings.pin || '';
+      $('buttonId').value = settings.buttonId || '';
+      $('op').value = settings.op && settings.op !== 'button' && settings.op !== 'page' && settings.op !== 'multi'
+        ? settings.op
+        : 'toast';
+      $('target').value = settings.target || '';
+      $('label').value = settings.label || 'Vita Deck';
+      $('pageTarget').value = String(Math.max(1, Math.min(8, (Number(settings.target) || 0) + 1)));
+      stepDraft = normalizeDraftSteps(settings.steps);
+      $('mode').value = stepDraft.length
+        ? 'multi'
+        : (settings.op === 'page' && !settings.buttonId ? 'page' : (settings.buttonId ? 'button' : 'custom'));
+      fillActivitySelects(settings.activityPages);
+      $('iconHint').textContent = settings.iconData
+        ? 'Eigenes Bild aktiv. „Eigenes Bild entfernen“ setzt die Deckfarbe zurück.'
+        : 'Ohne eigenes Bild wird die Deckfarbe als Kachel verwendet. Max. 80 KB.';
+      syncDisplayOptions();
+      fillPages(settings.buttonId);
+      renderSteps();
+      applyMode();
+    }
+
+    function connectElgatoStreamDeckSocket(inPort, inPropertyInspectorUUID, inRegisterEvent, inInfo, inActionInfo) {
+      inspectorUUID = inPropertyInspectorUUID;
+      let initial = null;
+      try { initial = JSON.parse(inActionInfo); } catch (error) { initial = null; }
+      if (initial && initial.action) inspectorAction = initial.action;
+      if (initial && initial.payload && initial.payload.settings) fill(initial.payload.settings);
+      websocket = new WebSocket('ws://127.0.0.1:' + inPort);
+      websocket.onopen = () => {
+        websocket.send(JSON.stringify({ event: inRegisterEvent, uuid: inspectorUUID }));
+        websocket.send(JSON.stringify({ event: 'getSettings', context: inspectorUUID }));
+        requestConfig();
+      };
+      websocket.onmessage = (event) => {
+        try {
+          const message = JSON.parse(event.data);
+          const payload = message.event === 'sendToPropertyInspector' ? message.payload : null;
+          if (payload && payload.config) {
+            pagesCache = Array.isArray(payload.pages) ? payload.pages : [];
+            const hint = $('configHint');
+            if (hint) {
+              hint.textContent = payload.ok
+                ? `${pagesCache.length} Seiten geladen.`
+                : `Deck nicht erreichbar (${payload.error || 'Fehler'}). ID manuell eintragen.`;
+            }
+            fillPages(settings.buttonId);
+            return;
+          }
+          if (payload) fill(payload);
+        } catch (error) { /* ignorieren */ }
+      };
+    }
+
+    for (const id of ['host', 'port', 'pin', 'buttonId', 'op', 'target', 'label']) {
+      $(id).addEventListener('change', collect);
+      $(id).addEventListener('input', collect);
+    }
+    $('pagePick').addEventListener('change', () => { fillButtonPicker($('buttonPick').value); collect(); });
+    $('buttonPick').addEventListener('change', () => {
+      $('buttonId').value = $('buttonPick').value;
+      collect();
+    });
+    $('reload').addEventListener('click', requestConfig);
+    $('mode').addEventListener('change', () => { applyMode(); collect(); });
+    $('pageTarget').addEventListener('change', collect);
+    $('stepAdd').addEventListener('click', addStep);
+    for (const [id] of ACTIVITY_FIELDS) {
+      $(id).addEventListener('change', collect);
+    }
+    $('dynamicImage').addEventListener('change', () => {
+      settings.dynamicImage = $('dynamicImage').checked;
+      syncDisplayOptions();
+      collect();
+    });
+    $('imageBadge').addEventListener('change', () => {
+      settings.imageBadge = $('imageBadge').checked;
+      collect();
+    });
+    $('iconFile').addEventListener('change', () => {
+      const file = $('iconFile').files && $('iconFile').files[0];
+      if (!file) return;
+      if (file.size > 80 * 1024) {
+        $('iconHint').textContent = 'Bild zu groß (max. 80 KB).';
+        $('iconFile').value = '';
+        return;
+      }
+      if (!/^image\/png$/i.test(file.type)) {
+        $('iconHint').textContent = 'Bitte eine PNG-Datei wählen.';
+        return;
+      }
+      const reader = new FileReader();
+      reader.onload = () => {
+        settings.iconData = String(reader.result || '');
+        $('iconHint').textContent = 'Eigenes Bild aktiv.';
+        collect();
+      };
+      reader.readAsDataURL(file);
+    });
+    $('iconClear').addEventListener('click', () => {
+      settings.iconData = '';
+      $('iconFile').value = '';
+      $('iconHint').textContent = 'Bild entfernt; Deckfarbe wird verwendet.';
+      collect();
+    });
+    fillActivitySelects(settings.activityPages);
+    renderSteps();
+    applyMode();
+    syncDisplayOptions();
+  </script>
+</body>
+</html>

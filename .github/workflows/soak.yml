@@ -1,0 +1,41 @@
+name: Soak
+
+on:
+  schedule:
+    - cron: '15 3 * * *'
+  workflow_dispatch:
+    inputs:
+      minutes:
+        description: Laufzeit in Minuten
+        required: false
+        default: '15'
+
+jobs:
+  soak:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    concurrency:
+      group: soak
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Dauerlauf
+        env:
+          SOAK_MINUTES: ${{ github.event.inputs.minutes || '15' }}
+        run: npm run test:soak
+      - name: Bericht
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: soak-report
+          path: |
+            build/soak*
+            build/*soak*.json
+          if-no-files-found: ignore

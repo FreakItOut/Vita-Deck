@@ -1,0 +1,43 @@
+{
+  "SDKVersion": 2,
+  "Author": "FreakItOut",
+  "Name": "Vita Deck",
+  "Description": "Sendet Aktionen an die Vita-Deck-Brücke und das Destiny 2 Tool.",
+  "Version": "1.0.0",
+  "Category": "Vita Deck",
+  "CategoryIcon": "icon",
+  "CodePath": "plugin.js",
+  "PropertyInspectorPath": "propertyinspector/index.html",
+  "Icon": "icon",
+  "URL": "https://github.com/FreakItOut/vita-deck",
+  "UUID": "com.freakitout.vitadeck",
+  "Actions": [
+    {
+      "UUID": "com.freakitout.vitadeck.action",
+      "Name": "Vita-Deck-Aktion",
+      "Icon": "icon",
+      "Tooltip": "Löst eine Deck-Taste, eine eigene Aktion oder einen Ablauf mit bis zu 8 Schritten aus.",
+      "Controllers": ["Keypad", "Encoder"],
+      "SupportedInMultiActions": true,
+      "Encoder": {
+        "layout": "$B1",
+        "TriggerDescription": {
+          "Rotate": "Seite blättern (L1/R1)",
+          "Push": "Aktion ausführen"
+        }
+      },
+      "States": [
+        {
+          "Image": "icon",
+          "Name": "Bereit"
+        }
+      ]
+    }
+  ],
+  "OS": [
+    { "Platform": "windows", "MinimumVersion": "10" }
+  ],
+  "Software": {
+    "MinimumVersion": "6.0"
+  }
+}
